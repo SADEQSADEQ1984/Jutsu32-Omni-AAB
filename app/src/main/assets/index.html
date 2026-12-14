@@ -159,7 +159,7 @@ body{background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 55%,#e2e8f0 100%);colo
   </div>
   <div style="display:flex;align-items:center;gap:6px">
     <div class="badge" id="pts" onclick="openPanel('infoBox')" style="white-space:nowrap;cursor:pointer" title="معلومات الخصوصية والنقاط">0 نقطة ℹ️</div><button class="ibtn" id="modeBtn" onclick="cycleMode()" title="وضع الاستجابة" style="width:auto;padding:0 10px;border-radius:14px;font-size:11px;font-weight:800;color:#1d4ed8">🤖 تلقائي</button>
-    <button class="ibtn" onclick="openPanel('gpsBox')" title="الملاح الصوتي GPS">🧭</button><button class="ibtn" onclick="openPanel('alarmBox')" title="المواعيد والتنبيهات" style="position:relative">🔔<span id="alCount" style="display:none;position:absolute;top:-3px;right:-3px;background:#dc2626;color:#fff;font-size:9px;width:15px;height:15px;border-radius:50%;align-items:center;justify-content:center;font-weight:bold">0</span></button><button class="ibtn" onclick="newChat()" title="محادثة جديدة">✨</button>
+    <button class="ibtn" style="display:none" onclick="openPanel('gpsBox')" title="الملاح الصوتي GPS">🧭</button><button class="ibtn" style="display:none" onclick="openPanel('alarmBox')" title="المواعيد والتنبيهات" style="position:relative">🔔<span id="alCount" style="display:none;position:absolute;top:-3px;right:-3px;background:#dc2626;color:#fff;font-size:9px;width:15px;height:15px;border-radius:50%;align-items:center;justify-content:center;font-weight:bold">0</span></button><button class="ibtn" onclick="newChat()" title="محادثة جديدة">✨</button>
     <button class="ibtn" onclick="snapScreen()" title="لقطة شاشة">📸</button>
     <button class="ibtn" id="muteBtn" onclick="toggleMute()" title="كتم/تشغيل الصوت" style="font-size:15px">🔊</button><button class="ibtn" id="langBtn" onclick="toggleLang()" style="font-size:11px;font-weight:800">EN</button>
   </div>
@@ -622,6 +622,49 @@ function ensureCurtainRendered() {
 }
 window.addEventListener("load", () => setTimeout(ensureCurtainRendered, 300));
 setInterval(ensureCurtainRendered, 1000);
+</script>
+
+
+<script id="nawa-curtain-builder">
+function rebuildCurtain() {
+  const cl = document.getElementById("clist");
+  if (!cl || typeof NawaCore === "undefined" || !NawaCore.sectors) return;
+  cl.innerHTML = "";
+
+  // 1. Add GPS and Alarm tools moved from top bar
+  const tools = [
+    { icon: "🧭", title: "الملاحة والـ GPS الصوتي", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); openPanel("gpsBox"); } },
+    { icon: "🔔", title: "منبه المواعيد والمهام", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); openPanel("alarmBox"); } }
+  ];
+  tools.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "citem";
+    b.innerHTML = `<span style="font-size:22px">${t.icon}</span><span>${t.title}</span>`;
+    b.onclick = t.fn;
+    cl.appendChild(b);
+  });
+
+  // 2. Render all original NawaCore sectors horizontally/cleanly
+  NawaCore.sectors.forEach((s, i) => {
+    const b = document.createElement("button");
+    b.className = "citem" + (i === 0 ? " act" : "");
+    const pts = s.name.split(" ");
+    b.innerHTML = `<span style="font-size:22px">${pts[0]}</span><span>${pts.slice(1).join(" ")}</span>`;
+    b.onclick = () => {
+      document.querySelectorAll(".citem").forEach(x => x.classList.remove("act"));
+      b.classList.add("act");
+      NawaCore.state.sector = s.id;
+      document.getElementById("hero").style.display = "block";
+      document.getElementById("htitle").textContent = s.name;
+      if (document.getElementById("eduTool")) document.getElementById("eduTool").style.display = s.isEdu ? "block" : "none";
+      document.getElementById("chips").innerHTML = (s.chips || []).map(x => x.url ? `<div class="chip" onclick="openPip('${x.url}','${x.t}')"><span>${x.t}</span><span>↗</span></div>` : `<div class="chip" onclick="qAsk('${x.q}')"><span>${x.t}</span><span>↖</span></div>`).join("");
+      if (typeof toggleCurtain === "function") toggleCurtain(false);
+    };
+    cl.appendChild(b);
+  });
+}
+document.addEventListener("DOMContentLoaded", rebuildCurtain);
+setTimeout(rebuildCurtain, 400);
 </script>
 
 </body>
