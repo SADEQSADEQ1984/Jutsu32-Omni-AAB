@@ -40,6 +40,8 @@ public class MainActivity extends Activity {
 
     private class JutsuSecurityBridge {
         @JavascriptInterface
+        @JavascriptInterface public boolean isShieldActive() { return shieldLoaded; }
+        @JavascriptInterface public boolean isLocalModelLoaded() { return llmReady; }
         public String getStatus() {
             return "{\"shield\":" + shieldLoaded + ",\"localLlm\":" + llmReady + "}";
         }
