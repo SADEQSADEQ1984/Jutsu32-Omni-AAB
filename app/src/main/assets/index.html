@@ -979,63 +979,8 @@ window.NAWA_FALLBACK_SECTORS = [
       {t:"🕵️ كشف الثغرات وتأمين الشبكات", q:"اعطني قائمة فحص أمني شاملة لتأمين خادم أو تطبيق"}
     ]}
   ];
-function guaranteeCurtain() {
-  const cl = document.getElementById("clist");
-  if (!cl) return;
-  const secs = (typeof NawaCore !== "undefined" && NawaCore.sectors) ? NawaCore.sectors : (window.NAWA_FALLBACK_SECTORS || []);
-  if (cl.children.length < 3 && secs.length > 0) {
-    cl.innerHTML = "";
-    const tools = [
-      { icon: "🧭", title: "الملاحة والـ GPS الصوتي", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("gpsBox"); } },
-      { icon: "🔔", title: "منبه المواعيد والمهام", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("alarmBox"); } }
-    ];
-    tools.forEach(t => {
-      const b = document.createElement("button");
-      b.className = "citem";
-      b.innerHTML = `<span style="font-size:22px">${t.icon}</span><span>${t.title}</span>`;
-      b.onclick = t.fn;
-      cl.appendChild(b);
-    });
-    secs.forEach((s, i) => {
-      const b = document.createElement("button");
-      b.className = "citem" + (i === 0 ? " act" : "");
-      const pts = s.name.split(" ");
-      b.innerHTML = `<span style="font-size:22px">${pts[0]}</span><span>${pts.slice(1).join(" ")}</span>`;
-      b.onclick = () => {
-        document.querySelectorAll(".citem").forEach(x => x.classList.remove("act"));
-        b.classList.add("act");
-        if (typeof NawaCore !== "undefined") NawaCore.state.sector = s.id;
-        if (document.getElementById("hero")) document.getElementById("hero").style.display = "block";
-        if (document.getElementById("htitle")) document.getElementById("htitle").textContent = s.name;
-        if (document.getElementById("chips")) {
-          document.getElementById("chips").innerHTML = (s.chips || []).map(x => x.url ? `<div class="chip" onclick="openPip('${x.url}','${x.t}')"><span>${x.t}</span><span>↗</span></div>` : `<div class="chip" onclick="qAsk('${x.q}')"><span>${x.t}</span><span>↖</span></div>`).join("");
-        }
-        if (typeof toggleCurtain === "function") toggleCurtain(false);
-      };
-      cl.appendChild(b);
-    });
-  }
-  // Add live invite button inside chat input bar
-  const inp = document.getElementById("inp");
-  if (inp && inp.parentElement && !document.getElementById("chatInviteBtn")) {
-    const ib = document.createElement("button");
-    ib.id = "chatInviteBtn";
-    ib.type = "button";
-    ib.title = "دعوة صديق للمحادثة";
-    ib.innerHTML = "👥+";
-    ib.style.cssText = "border:none;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:6px 9px;font-size:14px;font-weight:bold;cursor:pointer;margin-left:4px;";
-    ib.onclick = () => { if(typeof openSharedRoom === "function") openSharedRoom(); };
-    inp.parentElement.insertBefore(ib, inp);
-  }
-}
-setInterval(guaranteeCurtain, 500);
+
 </script>
-
-<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
-
-
-
-
 
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
 <style>
@@ -1052,8 +997,56 @@ setInterval(guaranteeCurtain, 500);
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_saved_conversation_v7";
+  const STORAGE_KEY = "nawa_saved_conversation_v8";
   window._topicMemory = "";
+
+  // Re-attach guaranteeCurtain & chatInviteBtn cleanly inside proper <script> tag
+  function initCurtainAndInvite() {
+    const cl = document.getElementById("clist");
+    const secs = (typeof NawaCore !== "undefined" && NawaCore.sectors) ? NawaCore.sectors : (window.NAWA_FALLBACK_SECTORS || []);
+    if (cl && cl.children.length < 3 && secs.length > 0) {
+      cl.innerHTML = "";
+      [
+        { icon: "🧭", title: "الملاحة والـ GPS الصوتي", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("gpsBox"); } },
+        { icon: "🔔", title: "منبه المواعيد والمهام", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("alarmBox"); } }
+      ].forEach(t => {
+        const b = document.createElement("button");
+        b.className = "citem";
+        b.innerHTML = `<span style="font-size:22px">${t.icon}</span><span>${t.title}</span>`;
+        b.onclick = t.fn;
+        cl.appendChild(b);
+      });
+      secs.forEach((s, i) => {
+        const b = document.createElement("button");
+        b.className = "citem" + (i === 0 ? " act" : "");
+        const pts = s.name.split(" ");
+        b.innerHTML = `<span style="font-size:22px">${pts[0]}</span><span>${pts.slice(1).join(" ")}</span>`;
+        b.onclick = () => {
+          document.querySelectorAll(".citem").forEach(x => x.classList.remove("act"));
+          b.classList.add("act");
+          if (typeof NawaCore !== "undefined") NawaCore.state.sector = s.id;
+          if (document.getElementById("hero")) document.getElementById("hero").style.display = "block";
+          if (document.getElementById("htitle")) document.getElementById("htitle").textContent = s.name;
+          if (document.getElementById("chips")) {
+            document.getElementById("chips").innerHTML = (s.chips || []).map(x => x.url ? `<div class="chip" onclick="openPip('${x.url}','${x.t}')"><span>${x.t}</span><span>↗</span></div>` : `<div class="chip" onclick="qAsk('${x.q}')"><span>${x.t}</span><span>↖</span></div>`).join("");
+          }
+          if (typeof toggleCurtain === "function") toggleCurtain(false);
+        };
+        cl.appendChild(b);
+      });
+    }
+    const inp = document.getElementById("inp");
+    if (inp && inp.parentElement && !document.getElementById("chatInviteBtn")) {
+      const ib = document.createElement("button");
+      ib.id = "chatInviteBtn";
+      ib.type = "button";
+      ib.title = "دعوة صديق للمحادثة";
+      ib.innerHTML = "👥+";
+      ib.style.cssText = "border:none;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:6px 9px;font-size:14px;font-weight:bold;cursor:pointer;margin-left:4px;";
+      ib.onclick = () => { if(typeof openSharedRoom === "function") openSharedRoom(); };
+      inp.parentElement.insertBefore(ib, inp);
+    }
+  }
 
   window.getLatestUserText = function() {
     if (window._lastUserQ && window._lastUserQ.trim()) return window._lastUserQ.trim();
@@ -1077,24 +1070,15 @@ setInterval(guaranteeCurtain, 500);
     window._lastUserQ = "";
     if (!t) return "تفضل أخي صادق، اكتب ما يدور في بالك وسأساعدك فوراً.";
 
-    // Handle user selecting choice 1, 2, or 3 based on the remembered topic
     if (/^[123١٢٣]$/.test(t) && window._topicMemory) {
       const topic = window._topicMemory;
-      if (t === "1" || t === "١") {
-        return `📘 شرح وتوضيح الفكرة حول (${topic}):\nالفكرة تعتمد على فهم الأساس العلمي والعملي للموضوع أولاً، وتحديد الهدف بدقة قبل البدء لتجنب الأخطاء الشائعة. اكتب سؤالك التفصيلي لأشرح لك أي نقطة غامضة.`;
-      }
-      if (t === "2" || t === "٢") {
-        return `🛠️ خطوات التنفيذ العملية لـ (${topic}):\n• الخطوة 1: تحديد الأدوات والموارد المطلوبة بأقل تكلفة.\n• الخطوة 2: بناء نموذج أولي بسيط وتجربته.\n• الخطوة 3: فحص النتائج وتطوير الأداء تدريجياً.`;
-      }
-      if (t === "3" || t === "٣") {
-        return `🔍 تدقيق وتصحيح المسار حول (${topic}):\nلضمان أعلى دقة ومصداقية، تأكد من الالتزام بمعايير السلامة والاعتماد على مصادر موثوقة وتجنب التقديرات العشوائية قبل التنفيذ.`;
-      }
+      if (t === "1" || t === "١") return `📘 شرح وتوضيح الفكرة حول (${topic}):\nتعتمد الفكرة على فهم الأساس العلمي والعملي للموضوع وتحديد الهدف بدقة قبل البدء. اكتب سؤالك التفصيلي لأشرح لك أي نقطة.`;
+      if (t === "2" || t === "٢") return `🛠️ خطوات التنفيذ العملية لـ (${topic}):\n1. تحديد الأدوات والموارد بأقل تكلفة.\n2. بناء نموذج أولي وتجربته.\n3. مراجعة النتائج وتطوير الأداء.`;
+      if (t === "3" || t === "٣") return `🔍 تدقيق وتصحيح المسار حول (${topic}):\nلضمان الدقة والمصداقية، اعتمد المعايير الهندسية والعملية الموثوقة وتجنب التقديرات العشوائية.`;
     }
 
-    // Remember current topic for follow-up choices
     window._topicMemory = t;
 
-    // Greetings
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
       return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n1️⃣ إنجاز مهمة أو تنظيم وقت.\n2️⃣ بحث ومعلومة سريعة.\n3️⃣ استشارة في مشروع أو دراسة.";
     }
@@ -1102,7 +1086,6 @@ setInterval(guaranteeCurtain, 500);
       return "الحمد لله بأفضل حال وجاهز. أنت شلونك؟ شنو الموضوع اللي شاغل بالك حالياً حتى نرتبه سوا؟";
     }
 
-    // Online Live AI with JSON POST (bypasses browser GET caching & improves CORS reliability)
     if (navigator.onLine) {
       const bid = "ans_" + Date.now();
       setTimeout(async () => {
@@ -1119,9 +1102,7 @@ setInterval(guaranteeCurtain, 500);
               model: "openai"
             })
           });
-          if (res.ok) {
-            finalAnswer = (await res.text()).trim();
-          }
+          if (res.ok) finalAnswer = (await res.text()).trim();
         } catch (e) {}
 
         const el = document.getElementById(bid);
@@ -1135,7 +1116,6 @@ setInterval(guaranteeCurtain, 500);
           }
         }
       }, 5);
-
       return `<span id="${bid}">⚡ جاري معالجة طلبك وتجهيز الخيارات...</span>`;
     }
 
@@ -1153,6 +1133,7 @@ setInterval(guaranteeCurtain, 500);
   };
 
   setInterval(() => {
+    initCurtainAndInvite();
     const saved = localStorage.getItem(STORAGE_KEY);
     const chips = document.getElementById("chips");
     if (saved && chips && !document.getElementById("resumeChatChip")) {
@@ -1164,7 +1145,11 @@ setInterval(guaranteeCurtain, 500);
       div.onclick = window.restorePreviousChat;
       chips.insertBefore(div, chips.firstChild);
     }
-  }, 200);
+  }, 300);
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js');
+  }
 })();
 </script>
 </body>
