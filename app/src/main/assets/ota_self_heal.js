@@ -1,7 +1,7 @@
 // Nawa AI • Jutsu-32 Autonomous OTA Self-Healing & Sync Core
 window.NawaOTACore = {
   repoBase: "https://raw.githubusercontent.com/SADEQSADEQ1984/Jutsu32-Omni-AAB/main/app/src/main/assets",
-  modules: ["pro_engines_gateway.js", "vault_ui.js", "omni_tools_hub.js", "subscription_core.js", "unified_dock.js"],
+  modules: ["pro_engines_gateway.js", "vault_ui.js", "omni_tools_hub.js", "subscription_core.js", "unified_dock.js", "cyber_cube.js"],
 
   async syncNow() {
     if (!navigator.onLine) return { status: "OFFLINE_MODE", updated: 0 };
