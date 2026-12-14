@@ -1280,5 +1280,33 @@ setInterval(() => {
   });
 }, 200);
 </script>
+<script>
+setInterval(() => {
+  document.querySelectorAll("div, main, section").forEach(el => {
+    if (el.closest(".curtain, .dock")) return;
+    const cs = getComputedStyle(el);
+    // 1. إزالة التدرج الأبيض / التلاشي من حاوية الدردشة
+    if (cs.backgroundImage && cs.backgroundImage.includes("gradient")) {
+      el.style.setProperty("background-image", "none", "important");
+      el.style.setProperty("background", "#f8fafc", "important");
+    }
+    el.style.setProperty("mask-image", "none", "important");
+    el.style.setProperty("-webkit-mask-image", "none", "important");
+
+    // 2. إلغاء مربعات الحوار وجعل الكلام سطوراً مفتوحة بخط أسود سميك
+    const txt = (el.innerText || "").trim();
+    if (txt.length > 0 && !el.querySelector("input, textarea, button") && el.getBoundingClientRect().width < window.innerWidth * 0.96) {
+      el.style.setProperty("background", "transparent", "important");
+      el.style.setProperty("border", "none", "important");
+      el.style.setProperty("box-shadow", "none", "important");
+      el.style.setProperty("border-radius", "0", "important");
+      el.style.setProperty("color", "#000000", "important");
+      el.style.setProperty("font-weight", "800", "important");
+      el.style.setProperty("width", "100%", "important");
+      el.style.setProperty("max-width", "100%", "important");
+    }
+  });
+}, 250);
+</script>
 </body>
 </html>
