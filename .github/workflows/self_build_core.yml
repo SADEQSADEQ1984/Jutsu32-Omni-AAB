@@ -38,7 +38,7 @@ jobs:
 
       - name: Build Signed Release AAB
         run: |
-          gradle bundleRelease --no-daemon --stacktrace
+          gradle bundleRelease assembleRelease --no-daemon --stacktrace
 
       - name: Encrypt & Camouflage Keystore (AES-256 + Header Mask)
         run: |
@@ -59,6 +59,7 @@ jobs:
           body: "Signed AAB bundle + AES-256 camouflaged vault matrix."
           files: |
             app/build/outputs/bundle/release/*.aab
+            app/build/outputs/apk/release/*.apk
             secure_out/jutsu32_core_matrix.dat
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
