@@ -1,0 +1,41 @@
+name: Jutsu32 Self-Building Core & AAB Vault
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_and_store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Build Release AAB
+        run: |
+          chmod +x gradlew || gradle wrapper
+          ./gradlew bundleRelease --stacktrace
+
+      - name: Store Built AAB in GitHub Vault (Release)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: core-build-${{ github.run_number }}
+          name: "Jutsu32 Core & App Update #${{ github.run_number }}"
+          body: "Automated self-built AAB and updated core package."
+          files: |
+            app/build/outputs/bundle/release/*.aab
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
