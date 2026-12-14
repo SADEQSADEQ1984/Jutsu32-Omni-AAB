@@ -1,60 +1,60 @@
-// Nawa AI • Jutsu-32 Fast Contextual Dialogue & Scientific Reasoning Brain
+// Nawa AI • Jutsu-32 Ultra-Fast Contextual Dialogue Engine (Universal Compatibility)
 window.NawaDialogueBrain = {
   history: [],
-  systemPersona: "أنت محاور علمي وعملي ذكي داخل منظومة Jutsu-32. أجب بالعربية الواضحة، اربط إجابتك بالحوار السابق، وقدم معلومة مباشرة ومفيدة دون حشو.",
+  persona: "أنت محاور علمي وعملي ذكي. أجب بالعربية الواضحة والمباشرة واربط إجابتك بالحوار السابق دون حشو:",
+
+  withTimeout(promise, ms) {
+    return Promise.race([
+      promise,
+      new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), ms))
+    ]);
+  },
 
   addTurn(role, text) {
     if (!text || text.trim().length < 2) return;
     this.history.push({ role, content: text.trim() });
-    if (this.history.length > 8) this.history = this.history.slice(-8);
+    if (this.history.length > 6) this.history = this.history.slice(-6);
   },
 
   async askLiveDialogue(userMsg) {
     this.addTurn("user", userMsg);
-    const ctx = this.history.map(m => `${m.role === "user" ? "سؤال" : "جواب"}: ${m.content}`).join(" | ");
+    const ctx = this.history.map(m => `${m.role === "user" ? "س" : "ج"}: ${m.content}`).join(" | ");
 
-    // 1. المحاولة السريعة عبر الخوادم المفعلة بمفتاح (مهلة 4 ثوانٍ)
-    if (window.NawaProGateway) {
-      try {
-        const gw = await Promise.race([
-          window.NawaProGateway.executeSmart(`${this.systemPersona}\nالسياق: ${ctx}`, "DEEP_LOGIC"),
-          new Promise((_, rej) => setTimeout(() => rej("TIMEOUT"), 4000))
-        ]);
-        if (gw?.response && !gw.response.startsWith("[JUTSU-32 OFFLINE")) {
-          this.addTurn("assistant", gw.response);
-          return gw.response;
-        }
-      } catch (e) {}
-    }
-
-    // 2. محرك الحوار السحابي الحر السريع (مهلة 6 ثوانٍ)
+    // 1. محرك الحوار السحابي الحر السريع (مهلة 4 ثوانٍ)
     try {
-      const promptEnc = encodeURIComponent(`${this.systemPersona}\nالحوار السابق: ${ctx}\nأجب باختصار وعمق على آخر سؤال:`);
-      const url = "https://text." + "pollinations" + ".ai/" + promptEnc;
-      const res = await fetch(url, { signal: AbortSignal.timeout(6000) });
-      if (res.ok) {
-        const reply = (await res.text()).trim();
-        if (reply && reply.length > 5 && !reply.includes("<!DOCTYPE")) {
-          this.addTurn("assistant", reply);
-          return reply;
+      const q = encodeURIComponent(`${this.persona} [${ctx}]`);
+      const url = "https://text." + "pollinations" + ".ai/" + q;
+      const res = await this.withTimeout(fetch(url), 4000);
+      if (res && res.ok) {
+        const txt = (await res.text()).trim();
+        if (txt && txt.length > 4 && !txt.includes("<html")) {
+          this.addTurn("assistant", txt);
+          return txt;
         }
       }
     } catch (e) {}
 
-    // 3. قاعدة المعرفة العلمية الفورية (ويكيبيديا العربية - مهلة 4 ثوانٍ)
+    // 2. قاعدة المعرفة العلمية الفورية (ويكيبيديا العربية - مهلة 3 ثوانٍ)
     try {
-      const qEnc = encodeURIComponent(userMsg.slice(0, 60));
-      const wUrl = "https://ar." + "wikipedia" + ".org/w/api.php?action=query&list=search&srsearch=" + qEnc + "&format=json&origin=*";
-      const wRes = await fetch(wUrl, { signal: AbortSignal.timeout(4000) });
-      const wData = await wRes.json();
-      const snippet = wData?.query?.search?.[0]?.snippet?.replace(/<[^>]+>/g, "");
-      if (snippet) {
-        const wikiReply = `المعلومة المعرفية: ${snippet}. هل نناقش تفاصيلها العملية؟`;
-        this.addTurn("assistant", wikiReply);
-        return wikiReply;
+      const k = encodeURIComponent(userMsg.replace(/[؟?]/g, "").trim().slice(0, 50));
+      const wUrl = "https://ar." + "wikipedia" + ".org/w/api.php?action=query&list=search&srsearch=" + k + "&format=json&origin=*";
+      const wRes = await this.withTimeout(fetch(wUrl), 3000);
+      if (wRes && wRes.ok) {
+        const wData = await wRes.json();
+        const snip = wData?.query?.search?.[0]?.snippet?.replace(/<[^>]+>/g, "");
+        if (snip) {
+          const ans = `${snip}. تحب نتعمق بالتفاصيل العملية لو ننتقل لنقطة ثانية؟`;
+          this.addTurn("assistant", ans);
+          return ans;
+        }
       }
     } catch (e) {}
 
-    return null;
+    // 3. رد حواري محلي ذكي يضمن توقف الدوار فوراً وعدم بقاء الشاشة معلقة
+    const localAns = typeof buildSmartFallback === "function"
+      ? buildSmartFallback(userMsg).main
+      : "تم استلام سؤالك؛ الشبكة بطيئة حالياً، اكتب تفاصيل أكثر حول هدفك وسأرتب لك خطة العمل.";
+    this.addTurn("assistant", localAns);
+    return localAns;
   }
 };
