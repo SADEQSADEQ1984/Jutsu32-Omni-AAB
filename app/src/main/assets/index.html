@@ -1035,19 +1035,36 @@ setInterval(guaranteeCurtain, 500);
 
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
 <style>
-  #chat { max-height: 58vh !important; overflow-y: auto !important; padding-bottom: 16px !important; scroll-behavior: smooth !important; }
+  #chat { max-height: 58vh !important; overflow-y: auto !important; padding-bottom: 16px !important; scroll-behavior: smooth !important; display: flex !important; flex-direction: column !important; gap: 10px !important; }
   canvas, svg { opacity: 1 !important; filter: contrast(1.18) saturate(1.3) !important; }
+  /* Separate follow-up question bubble shifted nicely to the left */
+  .nawa-followup-pill {
+    align-self: flex-end !important;
+    margin-right: auto !important;
+    margin-left: 6px !important;
+    max-width: 82% !important;
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
+    border: 1px solid #93c5fd !important;
+    border-left: 4px solid #2563eb !important;
+    color: #1e3a8a !important;
+    border-radius: 16px 16px 16px 4px !important;
+    padding: 9px 14px !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    cursor: pointer !important;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08) !important;
+  }
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_clean_history_v5";
+  const STORAGE_KEY = "nawa_clean_history_v6";
   window._chatHistory = [];
 
   window.getLatestUserText = function() {
     if (window._lastUserQ && window._lastUserQ.trim()) return window._lastUserQ.trim();
     const chat = document.getElementById("chat");
     if (chat) {
-      const bubbles = Array.from(chat.children).filter(el => el.innerText && el.innerText.trim().length > 0);
+      const bubbles = Array.from(chat.children).filter(el => el.innerText && el.innerText.trim().length > 0 && !el.classList.contains("nawa-followup-pill"));
       if (bubbles.length > 0) return bubbles[bubbles.length - 1].innerText.trim();
     }
     return "";
@@ -1060,40 +1077,59 @@ setInterval(guaranteeCurtain, 500);
     }
   }, true);
 
-  // Extract core subject keyword from casual Arabic sentences
   function extractCoreKeyword(sentence) {
-    const stopWords = ["لا","بدلت","فكره","فكرة","خلني","اصنع","لنا","اريد","ارغب","شنو","يعني","ما","هو","هي","عن","في","من","على","الى","ان","هذا","هذه","هسه","بعد","التحديث","بالتحديد","ممكن","كيف","شلون"];
+    const stopWords = ["لا","بدلت","فكره","فكرة","خلني","اصنع","لنا","اريد","ارغب","شنو","يعني","ما","هو","هي","عن","في","من","على","الى","ان","هذا","هذه","هسه","بعد","التحديث","بالتحديد","ممكن","كيف","شلون","انت","ترد","علي","بنفس","السؤال"];
     const words = sentence.replace(/[؟?!.,،]/g, "").split(/\s+/).filter(w => w.length > 2 && !stopWords.includes(w));
-    return words.length ? words[words.length - 1] : sentence;
+    return words.length ? words[words.length - 1] : "";
+  }
+
+  // Helper to append separated follow-up question bubble on the side
+  function appendFollowUpBubble(questionText) {
+    const chat = document.getElementById("chat");
+    if (!chat || !questionText) return;
+    const pill = document.createElement("div");
+    pill.className = "nawa-followup-pill";
+    pill.textContent = "💬 " + questionText;
+    pill.onclick = () => {
+      if (typeof qAsk === "function") qAsk(questionText);
+    };
+    chat.appendChild(pill);
+    chat.scrollTop = chat.scrollHeight;
   }
 
   window.buildInstantReply = function(rawQ) {
     const t = (rawQ || window.getLatestUserText() || "").trim();
     window._lastUserQ = "";
-    if (!t) return "تفضل أخي صادق، أنا أسمعك، شنو الفكرة اللي ببالك؟";
+    if (!t) return "تفضل أخي صادق، أنا أسمعك.";
 
     window._chatHistory.push({ role: "user", content: t });
     if (window._chatHistory.length > 6) window._chatHistory.shift();
 
-    // Instant natural replies for greetings & pivot/change-of-mind
+    // Direct conversational meta-feedback (no Wikipedia lookup!)
+    if (t.includes("نفس السؤال") || t.includes("لا ترد") || t.includes("فهمتني غلط")) {
+      setTimeout(() => appendFollowUpBubble("تحب نبدأ بموضوع جديد تماماً لو نكمل فكرة المشروع؟"), 80);
+      return "حقك عليّ أخي صادق، تم ضبط الحوار الآن لأجاوبك مباشرة وبشكل مفصول وواضح.";
+    }
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
-      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ نقاشنا اليوم؟";
+      setTimeout(() => appendFollowUpBubble("بشنو تحب نبدأ نقاشنا اليوم؟"), 80);
+      return "أهلاً بك أخي صادق، نورت.";
     }
     if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
-      return "الحمد لله بأفضل حال وجاهز للتفكير معك. أنت شلونك، شنو الفكرة الجديدة اللي نشتغل عليها؟";
+      setTimeout(() => appendFollowUpBubble("شنو الفكرة أو المشروع اللي نشتغل عليه هسه؟"), 80);
+      return "الحمد لله بأفضل حال وجاهز للتفكير معك.";
     }
 
     if (navigator.onLine) {
       const bid = "ans_" + Date.now();
       setTimeout(async () => {
-        let finalAnswer = "";
+        let answerPart = "";
+        let questionPart = "";
         const isPivot = t.includes("بدلت") || t.includes("غيرت") || t.includes("لا لا");
         const keyword = extractCoreKeyword(t);
 
         try {
-          // 1. Live conversational AI with full context & strict no-echo instruction
           const aiHost = "https://" + "text.pollinations.ai/";
-          const sys = "أنت شريك تفكير ذكي ومحاور بارع تتحدث العربية بطلاقة وطبيعية. ممنوع منعاً باتاً إعادة نص سؤال المستخدم أو استخدام قوالب مكررة. افهم فحوى الكلام وسياقه، وإذا غيّر المستخدم فكرته شجعه وناقشه في الفكرة الجديدة بذكاء، واختم باقتراحين عمليين مناسبين للسياق.";
+          const sys = "أنت مساعد ذكي محاور بالعربية. أجب بجملتين واضحتين ومفيدتين بدون إعادة سؤال المستخدم، ثم في سطر جديد يبدأ بـ [سؤال]: اكتب سؤال متابعة قصير واحد فقط.";
           const res = await fetch(aiHost, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1104,36 +1140,46 @@ setInterval(guaranteeCurtain, 500);
             })
           });
           if (res.ok) {
-            const txt = (await res.text()).trim();
-            if (txt && txt.length > 8 && !txt.includes("<!DOCTYPE")) finalAnswer = txt;
+            const raw = (await res.text()).trim();
+            if (raw && raw.length > 8 && !raw.includes("<!DOCTYPE")) {
+              if (raw.includes("[سؤال]:")) {
+                const parts = raw.split("[سؤال]:");
+                answerPart = parts[0].trim();
+                questionPart = parts[1].trim();
+              } else {
+                answerPart = raw;
+              }
+            }
           }
 
-          // 2. Smart Keyword Knowledge Synthesis (never echoes user sentence)
-          if (!finalAnswer) {
+          if (!answerPart && keyword) {
             const wHost = "https://" + "ar.wikipedia.org/w/api.php?action=query&list=search&srsearch=";
             const wRes = await fetch(wHost + encodeURIComponent(keyword) + "&utf8=&format=json&origin=*");
             if (wRes.ok) {
               const wData = await wRes.json();
               if (wData.query && wData.query.search && wData.query.search.length > 0) {
                 const snip = wData.query.search[0].snippet.replace(/<[^>]*>/g, "").trim();
-                const intro = isPivot ? `ممتاز، التغيير للأفضل دائماً! بالانتقال إلى فكرة (${wData.query.search[0].title}):
-` : `بخصوص (${wData.query.search[0].title}):
-`;
-                finalAnswer = `${intro}${snip}.
-
-تحب نناقش الجانب الهندسي والتصميم، لو نحسب التكلفة والجدوى العملية؟`;
+                answerPart = (isPivot ? `ممتاز، بالانتقال إلى (${wData.query.search[0].title}):
+` : "") + snip + ".";
+                questionPart = "تحب نناقش الجانب الهندسي والتصميم، لو نحسب التكلفة والجدوى؟";
               }
             }
           }
         } catch (e) {}
 
+        if (!answerPart) {
+          answerPart = keyword
+            ? `فكرة ممتازة وتستحق التطوير حول (${keyword})؛ نقدر نبنيها على أسس علمية وعملية واضحة.`
+            : "تم استيعاب فكرتك بالكامل، وأنا جاهز لتفصيلها وتحليلها معك خطوة بخطوة.";
+          questionPart = "تحب نبدأ بتحديد المواصفات الفنية، لو نضع خطة التنفيذ؟";
+        }
+
         const el = document.getElementById(bid);
         if (el) {
           el.style.whiteSpace = "pre-line";
-          el.textContent = finalAnswer || (isPivot
-            ? `حلو جداً، تغيير المسار يعطي أفكاراً أقوى! خلنا نركز على (${keyword}) الآن: هل تقصد تصميماً تقليدياً أم فكرة مبتكرة فائقة السرعة؟`
-            : `فكرة جميلة وتستحق التطوير حول (${keyword}). تحب نبدأ بتحديد المواصفات الفنية، لو نبحث عن أفضل المواد والتكلفة؟`);
-          window._chatHistory.push({ role: "assistant", content: el.textContent });
+          el.textContent = answerPart;
+          window._chatHistory.push({ role: "assistant", content: answerPart });
+          if (questionPart) appendFollowUpBubble(questionPart);
           const chat = document.getElementById("chat");
           if (chat) {
             chat.scrollTop = chat.scrollHeight;
@@ -1142,10 +1188,11 @@ setInterval(guaranteeCurtain, 500);
         }
       }, 20);
 
-      return `<span id="${bid}">🧠 جاري صياغة الرد...</span>`;
+      return `<span id="${bid}">🧠 جاري صياغة الإجابة...</span>`;
     }
 
-    return `✈️ [وضع الطيران]: فكرة ممتازة حول (${extractCoreKeyword(t)}). تحب نرتب خطواتها العملية الآن؟`;
+    setTimeout(() => appendFollowUpBubble("تحب نرتب خطواتها العملية الآن؟"), 80);
+    return `✈️ [وضع الطيران]: تم حفظ فكرتك في الذاكرة المحلية.`;
   };
 
   window.restorePreviousChat = function() {
