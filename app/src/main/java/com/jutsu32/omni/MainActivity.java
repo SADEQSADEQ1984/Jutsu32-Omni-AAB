@@ -40,6 +40,14 @@ public class MainActivity extends Activity {
 
     private class JutsuSecurityBridge {
         @JavascriptInterface
+        @JavascriptInterface
+        public String generateOfflineReply(String prompt) {
+            if (!llmReady || localLlm == null) return "";
+            try {
+                Object res = localLlm.getClass().getMethod("generateResponse", String.class).invoke(localLlm, prompt);
+                return res != null ? res.toString() : "";
+            } catch (Throwable t) { return ""; }
+        }
         public String getStatus() {
             return "{\"shield\":" + shieldLoaded + ",\"localLlm\":" + llmReady + "}";
         }

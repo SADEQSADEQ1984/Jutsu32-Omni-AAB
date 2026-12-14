@@ -84,7 +84,11 @@ window.NawaProGateway = {
 
   // 5. دالة النواة المحلية (تعمل دون إنترنت كخط دفاع أخير)
   callLocalSovereign(prompt) {
-    return `[JUTSU-32 OFFLINE CORE]: تم استلام الطلب محلياً وتأمينه (${prompt.slice(0, 40)}...)`;
+    if (window.JutsuShield && typeof window.JutsuShield.generateOfflineReply === "function") {
+      const reply = window.JutsuShield.generateOfflineReply(prompt);
+      if (reply && reply.trim().length > 0) return reply;
+    }
+    return `[JUTSU-32 OFFLINE CORE]: النواة السايبرانية نشطة. ضع ملف nawa_sovereign_model.bin لتفعيل التوليد اللغوي الكامل دون إنترنت.`;
   },
 
   getOptimalChain(taskType = "GENERAL") {
