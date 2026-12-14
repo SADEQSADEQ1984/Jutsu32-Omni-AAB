@@ -1304,5 +1304,38 @@ setInterval(() => {
   });
 }, 250);
 </script>
+<script>
+(function() {
+  let lastOpened = null;
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button, [class*="tab"], [class*="handle"], [class*="curtain"]");
+    if (!btn) {
+      // إغلاق الستارة عند الضغط في مساحة الدردشة الفارغة
+      const curtain = document.querySelector(".curtain.open, [class*="curtain"][class*="open"]");
+      if (curtain && !e.target.closest(".curtain")) curtain.classList.remove("open");
+      return;
+    }
+    const curtain = document.querySelector(".curtain, [class*="curtain"]");
+    if (curtain && btn.closest("[class*="handle"], [class*="tab"]")) {
+      if (curtain.classList.contains("open") && lastOpened === btn) {
+        e.stopImmediatePropagation();
+        curtain.classList.remove("open");
+        curtain.style.transform = "";
+        lastOpened = null;
+      } else {
+        lastOpened = btn;
+      }
+    }
+  }, true);
+
+  // تحديث وتمرير تلقائي سلس لآخر رد في المحادثة
+  const chatBox = document.querySelector("main, #chat, .chat, #messages, .messages");
+  if (chatBox) {
+    new MutationObserver(() => {
+      chatBox.scrollTo({ top: chatBox.scrollHeight, behavior: "smooth" });
+    }).observe(chatBox, { childList: true, subtree: true, characterData: true });
+  }
+})();
+</script>
 </body>
 </html>
