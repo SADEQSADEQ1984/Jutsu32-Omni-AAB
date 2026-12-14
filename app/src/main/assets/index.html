@@ -1033,33 +1033,22 @@ setInterval(guaranteeCurtain, 500);
 
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 
-
-
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
 <style>
-  #chat {
-    max-height: 58vh !important;
-    overflow-y: auto !important;
-    padding-bottom: 16px !important;
-    scroll-behavior: smooth !important;
-  }
-  canvas, svg {
-    opacity: 1 !important;
-    filter: contrast(1.18) saturate(1.3) !important;
-  }
+  #chat { max-height: 58vh !important; overflow-y: auto !important; padding-bottom: 16px !important; scroll-behavior: smooth !important; }
+  canvas, svg { opacity: 1 !important; filter: contrast(1.18) saturate(1.3) !important; }
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_saved_conversation_v6";
+  const STORAGE_KEY = "nawa_clean_history_v3";
+  window._topicMemory = "";
 
   window.getLatestUserText = function() {
     if (window._lastUserQ && window._lastUserQ.trim()) return window._lastUserQ.trim();
     const chat = document.getElementById("chat");
     if (chat) {
       const bubbles = Array.from(chat.children).filter(el => el.innerText && el.innerText.trim().length > 0);
-      if (bubbles.length > 0) {
-        return bubbles[bubbles.length - 1].innerText.trim();
-      }
+      if (bubbles.length > 0) return bubbles[bubbles.length - 1].innerText.trim();
     }
     return "";
   };
@@ -1067,59 +1056,74 @@ setInterval(guaranteeCurtain, 500);
   document.addEventListener("input", e => {
     const el = e.target;
     if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.id !== "peerRoomInput" && el.id !== "roomMsgInput") {
-      if (el.value && el.value.trim()) {
-        window._lastUserQ = el.value.trim();
-      }
+      if (el.value && el.value.trim()) window._lastUserQ = el.value.trim();
     }
   }, true);
 
   window.buildInstantReply = function(rawQ) {
     const t = (rawQ || window.getLatestUserText() || "").trim();
     window._lastUserQ = "";
-    if (!t) return "تفضل أخي صادق، اكتب ما يدور في بالك وسأساعدك فوراً.";
+    if (!t) return "تفضل أخي صادق، اكتب سؤالك أو فكرتك وسأساعدك فوراً.";
 
-    // 1. Study & Difficult Lessons (Human-centric guidance + choices)
-    if (t.includes("دروس") || t.includes("قراي") || t.includes("اقرا") || t.includes("دراسة") || t.includes("امتحان") || t.includes("صعب")) {
-      return "ولا يهمك، تقدر تتجاوز صعوبة الدروس بتقسيمها لأجزاء صغيرة. اكتب اسم المادة أو ألصق الفقرة الصعبة، واختر كيف نبدأ:\n1️⃣ تبسيط الشرح بكلمات سهلة.\n2️⃣ تلخيص أهم النقاط للحفظ السريع.\n3️⃣ أسئلة اختبار قصيرة لتثبيت المعلومة.";
+    if (/^[123١٢٣]$/.test(t) && window._topicMemory) {
+      const topic = window._topicMemory;
+      if (t === "1" || t === "١") return `📘 توضيح الفكرة حول (${topic}):\nنركز هنا على فهم جوهر الموضوع وتبسيطه ليكون واضحاً وقابلاً للتطبيق مباشرة.`;
+      if (t === "2" || t === "٢") return `🛠️ خطوات التنفيذ العملية لـ (${topic}):\n1. تحديد الهدف والأدوات بأقل تكلفة.\n2. البدء بتجربة أولية مصغرة.\n3. تقييم النتيجة وتطويرها.`;
+      if (t === "3" || t === "٣") return `🔍 تدقيق وتصحيح المسار حول (${topic}):\nاعتمد دائماً على الحقائق والأرقام المؤكدة وتجنب التسرع قبل التأكد من المعطيات.`;
     }
 
-    // 2. Greetings & General Check-in
+    window._topicMemory = t;
+
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
-      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n• إنجاز مهمة أو تنظيم وقت.\n• بحث ومعلومة سريعة.\n• استشارة في مشروع أو دراسة.";
+      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n1️⃣ إنجاز مهمة أو تنظيم وقت.\n2️⃣ بحث ومعلومة سريعة.\n3️⃣ استشارة في مشروع أو دراسة.";
     }
     if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
-      return "الحمد لله بأفضل حال وجاهز. أنت شلونك؟ شنو الموضوع اللي شاغل بالك حالياً حتى نرتبه سوا؟";
+      return "الحمد لله بأفضل حال وجاهز. أنت شلونك؟ شنو الموضوع اللي شاغل بالك حالياً؟";
+    }
+    if (t.includes("ماي") || t.includes("ماء") || t.includes("اشرب") || t.includes("جاي") || t.includes("شاي")) {
+      return "صحة وعافية يا رب! خذ راحتك وأنا بانتظارك أول ما تكمل حتى نكمل شغلنا.";
     }
 
-    // 3. Online Live AI with Human Correction & Choices Prompt
     if (navigator.onLine) {
       const bid = "ans_" + Date.now();
       setTimeout(async () => {
         let finalAnswer = "";
         try {
-          const sysPrompt = "أنت مساعد ذكي عملي تتعامل مع كلام البشر العفوي والعشوائي. أجب باللغة العربية باختصار ووضوح، وإذا كان كلام المستخدم غير مكتمل أو فيه خطأ صحح له المسار بلطف ثم قدم له 3 خيارات قصيرة وواضحة للخطوة التالية. كلام المستخدم: " + t;
-          const aiRes = await fetch("https://pollinations.ai" + encodeURIComponent(sysPrompt));
-          if (aiRes.ok) {
-            finalAnswer = (await aiRes.text()).trim();
+          const cleanQ = t.replace(/^(ما هو|من هو|ما هي|تعريف|تاريخ|معلومات عن|حدثني عن|اريد اعرف عن)[ ]+/g, "").replace(/[؟?]/g, "").trim();
+          const wUrl = "https://wikipedia.org" + encodeURIComponent(cleanQ) + "&utf8=&format=json&origin=*";
+          const wRes = await fetch(wUrl);
+          if (wRes.ok) {
+            const wData = await wRes.json();
+            if (wData.query && wData.query.search && wData.query.search.length > 0) {
+              const snippet = wData.query.search[0].snippet.replace(/<[^>]*>/g, "").trim();
+              if (snippet.length > 15) {
+                finalAnswer = `💡 حسب المصادر المعرفية حول (${wData.query.search[0].title}):\n${snippet}.\n\nاختر الخطوة التالية:\n1️⃣ تفاصيل أكثر.\n2️⃣ تطبيق عملي.`;
+              }
+            }
+          }
+          if (!finalAnswer) {
+            const pRes = await fetch("https://pollinations.ai" + encodeURIComponent("أجب باللغة العربية باختصار شديد (جملتين فقط) وبأسلوب طبيعي مفيد: " + t));
+            if (pRes.ok) {
+              finalAnswer = (await pRes.text()).trim();
+            }
           }
         } catch (e) {}
 
         const el = document.getElementById(bid);
         if (el) {
           el.style.whiteSpace = "pre-line";
-          el.textContent = finalAnswer || ("فهمت قصدك بخصوص: (" + t + "). حتى أخدمك بأدق شكل، اختر واحداً من هذه المسارات:\n1️⃣ شرح وتوضيح الفكرة.\n2️⃣ خطوات عملية للتنفيذ.\n3️⃣ تصحيح وتدقيق المعلومات.");
+          el.textContent = finalAnswer || (`وصلت فكرتك بخصوص: "${t}". حدد لي وجهتك:\n1️⃣ توضيح الفكرة.\n2️⃣ خطوات التنفيذ.\n3️⃣ مراجعة وتدقيق.`);
           const chat = document.getElementById("chat");
           if (chat) {
             chat.scrollTop = chat.scrollHeight;
             localStorage.setItem(STORAGE_KEY, chat.innerHTML);
           }
         }
-      }, 5);
-
-      return `<span id="${bid}">⚡ جاري تحليل كلامك وتجهيز الخيارات...</span>`;
+      }, 10);
+      return `<span id="${bid}">⚡ جاري البحث السريع...</span>`;
     }
 
-    return "✈️ [وضع الطيران]: سجلت كلامك (" + t + "). اختر مسار العمل:\n1️⃣ حفظ كمهمة.\n2️⃣ تنظيم وتلخيص محلي.";
+    return `✈️ [وضع الطيران]: تم حفظ رسالتك (${t}). اختر رقم المسار:\n1️⃣ شرح الفكرة.\n2️⃣ خطوات التنفيذ.`;
   };
 
   window.restorePreviousChat = function() {
@@ -1144,7 +1148,7 @@ setInterval(guaranteeCurtain, 500);
       div.onclick = window.restorePreviousChat;
       chips.insertBefore(div, chips.firstChild);
     }
-  }, 200);
+  }, 300);
 })();
 </script>
 </body>
