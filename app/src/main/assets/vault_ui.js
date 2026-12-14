@@ -40,7 +40,7 @@
 
   btn.onclick = () => {
     const st = window.NawaProGateway ? window.NawaProGateway.getStatus() : {};
-    document.getElementById("nawaCoreBadge").innerText = `النواة: ${st.cyberShield || "ACTIVE"} | النموذج المحلي: ${st.sovereignLocalModel || "READY"}`;
+    document.getElementById("nawaCoreBadge").innerText = `النواة: ${st.cyberShield || "ACTIVE"} | المحلي: ${st.sovereignLocalModel || "READY"} | التحديث: ${JSON.parse(localStorage.getItem("NAWA_OTA_HEALTH")||"{\"status\":\"SYNCED\"}").status}`;
     const box = document.getElementById("nawaInputs");
     box.innerHTML = servers.map(s => {
       const storageKey = window.NawaProGateway?.engines?.[s.id]?.keyStorage || "";
