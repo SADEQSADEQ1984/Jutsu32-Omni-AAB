@@ -17,6 +17,7 @@
   });
 
   const servers = [
+    { id: "edge_proxy", label: "🌐 رابط الخادم الوسيط (Cloudflare URL)", hint: "https://workers.dev" },
     { id: "gemini_pro", label: "Google Gemini API Key", hint: "AIzaSy..." },
     { id: "groq_fast", label: "Groq Ultra-Fast Key", hint: "gsk_..." },
     { id: "cloudflare_ai", label: "Cloudflare (AccountID:Token)", hint: "acc_id:token" },
@@ -43,7 +44,7 @@
     document.getElementById("nawaCoreBadge").innerText = `النواة: ${st.cyberShield || "ACTIVE"} | المحلي: ${st.sovereignLocalModel || "READY"} | التحديث: ${JSON.parse(localStorage.getItem("NAWA_OTA_HEALTH")||"{\"status\":\"SYNCED\"}").status}`;
     const box = document.getElementById("nawaInputs");
     box.innerHTML = servers.map(s => {
-      const storageKey = window.NawaProGateway?.engines?.[s.id]?.keyStorage || "";
+      const storageKey = s.id === "edge_proxy" ? "NAWA_EDGE_PROXY_URL" : (window.NawaProGateway?.engines?.[s.id]?.keyStorage || "");
       const saved = localStorage.getItem(storageKey) || "";
       return `
         <div style="margin-bottom:10px;">
@@ -60,7 +61,7 @@
     modal.querySelectorAll("input[data-eng]").forEach(inp => {
       const eng = inp.getAttribute("data-eng");
       const val = inp.value.trim();
-      if (val && window.NawaProGateway) window.NawaProGateway.setApiKey(eng, val);
+      if (val) { if (eng === "edge_proxy") localStorage.setItem("NAWA_EDGE_PROXY_URL", val); else if (window.NawaProGateway) window.NawaProGateway.setApiKey(eng, val); }
     });
     modal.style.display = "none";
   };
