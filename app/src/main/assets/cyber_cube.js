@@ -103,7 +103,7 @@
     </div></div>
     <button class="j32-spin-btn" id="j32Spin">↻</button>
   `;
-  document.body.appendChild(wrap);
+  // cube removed for pure clean screen
 
   const rotateNext = (e) => {
     if (e) e.stopPropagation();
