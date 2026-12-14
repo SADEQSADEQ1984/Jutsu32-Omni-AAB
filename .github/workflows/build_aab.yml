@@ -14,8 +14,9 @@ jobs:
           SDK_PATH="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
           echo "sdk.dir=$SDK_PATH" > local.properties
           yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null 2>&1 || true
-          keytool -genkey -v -keystore app/release.keystore -alias jutsu32 -keyalg RSA -keysize 2048 -validity 10000 -storepass Jutsu32Omni2026 -keypass Jutsu32Omni2026 -dname "CN=Sadiq Al-Saedi, O=Jutsu32, L=Basra, C=IQ"
-          gradle bundleRelease
+          rm -f app/release.keystore && keytool -genkey -v -keystore app/release.keystore -alias jutsu32 -keyalg RSA -keysize 2048 -validity 10000 -storepass Jutsu32Omni2026 -keypass Jutsu32Omni2026 -dname "CN=Sadiq Al-Saedi, O=Jutsu32, L=Basra, C=IQ"
+          chmod +x gradlew
+          ./gradlew bundleRelease
       - uses: actions/upload-artifact@v4
         with:
           name: Jutsu32-Omni-Release-AAB

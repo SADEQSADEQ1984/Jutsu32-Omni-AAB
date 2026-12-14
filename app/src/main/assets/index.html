@@ -587,5 +587,42 @@ async function go(){
 }
 window.addEventListener("load",()=>{refreshUI();NawaCore.ota.sync(false);});
 </script>
+
+<script id="nawa-curtain-and-topbar-fix">
+function ensureCurtainRendered() {
+  const cl = document.getElementById("clist");
+  if (cl && typeof NawaCore !== "undefined" && NawaCore.sectors && cl.children.length === 0) {
+    NawaCore.sectors.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "citem" + (i === 0 ? " act" : "");
+      const pts = s.name.split(" ");
+      b.innerHTML = `<span style="font-size:24px">${pts[0]}</span><span>${pts.slice(1).join(" ")}</span>`;
+      b.onclick = () => {
+        document.querySelectorAll(".citem").forEach(x => x.classList.remove("act"));
+        b.classList.add("act");
+        NawaCore.state.sector = s.id;
+        document.getElementById("hero").style.display = "block";
+        document.getElementById("htitle").textContent = s.name;
+        document.getElementById("eduTool").style.display = s.isEdu ? "block" : "none";
+        document.getElementById("chips").innerHTML = (s.chips || []).map(x => x.url ? `<div class="chip" onclick="openPip('${x.url}','${x.t}')"><span>${x.t}</span><span>↗</span></div>` : `<div class="chip" onclick="qAsk('${x.q}')"><span>${x.t}</span><span>↖</span></div>`).join("");
+        if (typeof toggleCurtain === "function") toggleCurtain(false);
+      };
+      cl.appendChild(b);
+    });
+  }
+  // Move alarm and compass out of top bar to reduce clutter
+  document.querySelectorAll("header button, nav button, .top-bar button, button").forEach(btn => {
+    if (btn.getBoundingClientRect().top < 95 && btn.closest("#curtain") === null) {
+      const txt = (btn.innerText || btn.title || btn.ariaLabel || "") + (btn.getAttribute("onclick") || "");
+      if (txt.includes("🔔") || txt.includes("🧭") || txt.toLowerCase().includes("alarm") || txt.toLowerCase().includes("gps") || txt.toLowerCase().includes("compass") || txt.includes("المنبه") || txt.includes("الموقع")) {
+        btn.style.display = "none";
+      }
+    }
+  });
+}
+window.addEventListener("load", () => setTimeout(ensureCurtainRendered, 300));
+setInterval(ensureCurtainRendered, 1000);
+</script>
+
 </body>
 </html>
