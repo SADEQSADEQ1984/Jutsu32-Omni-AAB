@@ -1035,6 +1035,8 @@ setInterval(guaranteeCurtain, 500);
 
 
 
+
+
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
 <style>
   #chat {
@@ -1050,16 +1052,15 @@ setInterval(guaranteeCurtain, 500);
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_saved_conversation_v6";
+  const STORAGE_KEY = "nawa_saved_conversation_v7";
+  window._topicMemory = "";
 
   window.getLatestUserText = function() {
     if (window._lastUserQ && window._lastUserQ.trim()) return window._lastUserQ.trim();
     const chat = document.getElementById("chat");
     if (chat) {
       const bubbles = Array.from(chat.children).filter(el => el.innerText && el.innerText.trim().length > 0);
-      if (bubbles.length > 0) {
-        return bubbles[bubbles.length - 1].innerText.trim();
-      }
+      if (bubbles.length > 0) return bubbles[bubbles.length - 1].innerText.trim();
     }
     return "";
   };
@@ -1067,9 +1068,7 @@ setInterval(guaranteeCurtain, 500);
   document.addEventListener("input", e => {
     const el = e.target;
     if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.id !== "peerRoomInput" && el.id !== "roomMsgInput") {
-      if (el.value && el.value.trim()) {
-        window._lastUserQ = el.value.trim();
-      }
+      if (el.value && el.value.trim()) window._lastUserQ = el.value.trim();
     }
   }, true);
 
@@ -1078,36 +1077,57 @@ setInterval(guaranteeCurtain, 500);
     window._lastUserQ = "";
     if (!t) return "تفضل أخي صادق، اكتب ما يدور في بالك وسأساعدك فوراً.";
 
-    // 1. Study & Difficult Lessons (Human-centric guidance + choices)
-    if (t.includes("دروس") || t.includes("قراي") || t.includes("اقرا") || t.includes("دراسة") || t.includes("امتحان") || t.includes("صعب")) {
-      return "ولا يهمك، تقدر تتجاوز صعوبة الدروس بتقسيمها لأجزاء صغيرة. اكتب اسم المادة أو ألصق الفقرة الصعبة، واختر كيف نبدأ:\n1️⃣ تبسيط الشرح بكلمات سهلة.\n2️⃣ تلخيص أهم النقاط للحفظ السريع.\n3️⃣ أسئلة اختبار قصيرة لتثبيت المعلومة.";
+    // Handle user selecting choice 1, 2, or 3 based on the remembered topic
+    if (/^[123١٢٣]$/.test(t) && window._topicMemory) {
+      const topic = window._topicMemory;
+      if (t === "1" || t === "١") {
+        return `📘 شرح وتوضيح الفكرة حول (${topic}):\nالفكرة تعتمد على فهم الأساس العلمي والعملي للموضوع أولاً، وتحديد الهدف بدقة قبل البدء لتجنب الأخطاء الشائعة. اكتب سؤالك التفصيلي لأشرح لك أي نقطة غامضة.`;
+      }
+      if (t === "2" || t === "٢") {
+        return `🛠️ خطوات التنفيذ العملية لـ (${topic}):\n• الخطوة 1: تحديد الأدوات والموارد المطلوبة بأقل تكلفة.\n• الخطوة 2: بناء نموذج أولي بسيط وتجربته.\n• الخطوة 3: فحص النتائج وتطوير الأداء تدريجياً.`;
+      }
+      if (t === "3" || t === "٣") {
+        return `🔍 تدقيق وتصحيح المسار حول (${topic}):\nلضمان أعلى دقة ومصداقية، تأكد من الالتزام بمعايير السلامة والاعتماد على مصادر موثوقة وتجنب التقديرات العشوائية قبل التنفيذ.`;
+      }
     }
 
-    // 2. Greetings & General Check-in
+    // Remember current topic for follow-up choices
+    window._topicMemory = t;
+
+    // Greetings
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
-      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n• إنجاز مهمة أو تنظيم وقت.\n• بحث ومعلومة سريعة.\n• استشارة في مشروع أو دراسة.";
+      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n1️⃣ إنجاز مهمة أو تنظيم وقت.\n2️⃣ بحث ومعلومة سريعة.\n3️⃣ استشارة في مشروع أو دراسة.";
     }
     if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
       return "الحمد لله بأفضل حال وجاهز. أنت شلونك؟ شنو الموضوع اللي شاغل بالك حالياً حتى نرتبه سوا؟";
     }
 
-    // 3. Online Live AI with Human Correction & Choices Prompt
+    // Online Live AI with JSON POST (bypasses browser GET caching & improves CORS reliability)
     if (navigator.onLine) {
       const bid = "ans_" + Date.now();
       setTimeout(async () => {
         let finalAnswer = "";
         try {
-          const sysPrompt = "أنت مساعد ذكي عملي تتعامل مع كلام البشر العفوي والعشوائي. أجب باللغة العربية باختصار ووضوح، وإذا كان كلام المستخدم غير مكتمل أو فيه خطأ صحح له المسار بلطف ثم قدم له 3 خيارات قصيرة وواضحة للخطوة التالية. كلام المستخدم: " + t;
-          const aiRes = await fetch("https://pollinations.ai" + encodeURIComponent(sysPrompt));
-          if (aiRes.ok) {
-            finalAnswer = (await aiRes.text()).trim();
+          const res = await fetch("https://pollinations.ai", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              messages: [
+                { role: "system", content: "أنت مساعد ذكي عملي وموجز. أجب باللغة العربية باختصار ووضوح، صحح أي خطأ بلطف، واختم ردك بـ 3 خيارات مرقمة قصيرة للخطوة التالية." },
+                { role: "user", content: t }
+              ],
+              model: "openai"
+            })
+          });
+          if (res.ok) {
+            finalAnswer = (await res.text()).trim();
           }
         } catch (e) {}
 
         const el = document.getElementById(bid);
         if (el) {
           el.style.whiteSpace = "pre-line";
-          el.textContent = finalAnswer || ("فهمت قصدك بخصوص: (" + t + "). حتى أخدمك بأدق شكل، اختر واحداً من هذه المسارات:\n1️⃣ شرح وتوضيح الفكرة.\n2️⃣ خطوات عملية للتنفيذ.\n3️⃣ تصحيح وتدقيق المعلومات.");
+          el.textContent = finalAnswer || (`فهمت قصدك بخصوص: (${t}). حتى أخدمك بأدق شكل، اختر رقم المسار:\n1️⃣ شرح وتوضيح الفكرة.\n2️⃣ خطوات عملية للتنفيذ.\n3️⃣ تصحيح وتدقيق المعلومات.`);
           const chat = document.getElementById("chat");
           if (chat) {
             chat.scrollTop = chat.scrollHeight;
@@ -1116,10 +1136,10 @@ setInterval(guaranteeCurtain, 500);
         }
       }, 5);
 
-      return `<span id="${bid}">⚡ جاري تحليل كلامك وتجهيز الخيارات...</span>`;
+      return `<span id="${bid}">⚡ جاري معالجة طلبك وتجهيز الخيارات...</span>`;
     }
 
-    return "✈️ [وضع الطيران]: سجلت كلامك (" + t + "). اختر مسار العمل:\n1️⃣ حفظ كمهمة.\n2️⃣ تنظيم وتلخيص محلي.";
+    return `✈️ [وضع الطيران]: تم حفظ موضوع (${t}). اختر رقم المسار:\n1️⃣ شرح الفكرة.\n2️⃣ خطوات التنفيذ.`;
   };
 
   window.restorePreviousChat = function() {
