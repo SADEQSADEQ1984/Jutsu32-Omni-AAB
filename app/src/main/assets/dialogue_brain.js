@@ -52,7 +52,7 @@ window.NawaDialogueBrain = {
     // 3. الاستعلام المعرفي المباشر من الموسوعة العلمية (ويكيبيديا العربية)
     try {
       const topic = userMsg.replace(/ما هو|ما هي|اشرح|تكلم عن|كيف|لماذا|؟|\?/g, "").trim().slice(0, 60);
-      if (topic.length >= 2) {
+      if (/^(ما هو|ما هي|عرف|تعريف|اشرح|نبذة عن)/.test(userMsg.trim()) && topic.length >= 3) {
         const wUrl = "https://ar." + "wikipedia" + ".org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(topic) + "&format=json&origin=*";
         const wRes = await this.withTimeout(fetch(wUrl), 4500);
         if (wRes && wRes.ok) {

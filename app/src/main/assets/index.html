@@ -79,10 +79,12 @@
 
   <div class="chat-area" id="chatArea"></div>
 
-  <div class="input-dock">
-    <button class="icon-btn send-btn" id="sendBtn">↑</button>
-    <button class="icon-btn mic-btn" id="micBtn">🎙️</button>
+  <div class="input-dock" style="direction:rtl;">
+    <input type="file" id="fileAttachInput" style="display:none;" accept="image/*,.pdf,.txt,.doc,.docx">
+    <button class="icon-btn mic-btn" id="attachBtn" title="إرفاق ملف أو صورة">+</button>
     <textarea class="input-box" id="userInput" rows="1" placeholder="اسأل أو اكتب فكرتك هنا..."></textarea>
+    <button class="icon-btn mic-btn" id="micBtn" title="صوت">🎙️</button>
+    <button class="icon-btn send-btn" id="sendBtn" title="إرسال">↑</button>
   </div>
 </div>
 
@@ -148,6 +150,14 @@
     chatArea.scrollTop = chatArea.scrollHeight;
   }
 
+  document.getElementById("attachBtn").onclick = () => document.getElementById("fileAttachInput").click();
+  document.getElementById("fileAttachInput").onchange = (e) => {
+    const f = e.target.files[0];
+    if (f) {
+      userInput.value += (userInput.value ? " " : "") + `[مرفق: ${f.name}] `;
+      userInput.focus();
+    }
+  };
   document.getElementById("sendBtn").onclick = handleSend;
   document.getElementById("clearChatBtn").onclick = () => {
     localStorage.removeItem("J32_CHAT_MEMORY");
