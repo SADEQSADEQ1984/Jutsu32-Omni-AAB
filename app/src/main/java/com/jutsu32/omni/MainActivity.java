@@ -3,9 +3,9 @@ package com.jutsu32.omni;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
 import android.webkit.*;
+import android.widget.TextView;
 import java.io.File;
 
 public class MainActivity extends Activity {
@@ -39,9 +39,14 @@ public class MainActivity extends Activity {
     }
 
     private class JutsuSecurityBridge {
-        @JavascriptInterface public String generateOfflineReply(String p) { if (!llmReady || localLlm == null) return ""; try { Object r = localLlm.getClass().getMethod("generateResponse", String.class).invoke(localLlm, p); return r != null ? r.toString() : ""; } catch (Throwable t) { return ""; } }
-        @JavascriptInterface
-        public String getStatus() {
+        @JavascriptInterface public boolean isShieldActive() { return shieldLoaded; }
+        @JavascriptInterface public boolean isLocalModelLoaded() { return llmReady; }
+        @JavascriptInterface public String generateOfflineReply(String p) {
+            if (!llmReady || localLlm == null) return "";
+            try { Object r = localLlm.getClass().getMethod("generateResponse", String.class).invoke(localLlm, p); return r != null ? r.toString() : ""; }
+            catch (Throwable t) { return ""; }
+        }
+        @JavascriptInterface public String getStatus() {
             return "{\"shield\":" + shieldLoaded + ",\"localLlm\":" + llmReady + "}";
         }
     }
@@ -49,26 +54,30 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        initSovereignLocalModel();
-        WebView wv = new WebView(this);
-        WebSettings s = wv.getSettings();
-        s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true);
-        s.setAllowFileAccess(true);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            s.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        try {
+            initSovereignLocalModel();
+            WebView wv = new WebView(this);
+            WebSettings s = wv.getSettings();
+            s.setJavaScriptEnabled(true);
+            s.setDomStorageEnabled(true);
+            s.setAllowFileAccess(true);
+            wv.addJavascriptInterface(new JutsuSecurityBridge(), "JutsuShield");
+            wv.setWebViewClient(new WebViewClient());
+            wv.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                    fileCallback = cb;
+                    startActivityForResult(p.createIntent(), 202);
+                    return true;
+                }
+            });
+            setContentView(wv);
+            wv.loadUrl("file:///android_asset/index.html");
+        } catch (Throwable e) {
+            TextView tv = new TextView(this);
+            tv.setText("Boot Error: " + e.toString());
+            setContentView(tv);
         }
-        wv.addJavascriptInterface(new JutsuSecurityBridge(), "JutsuShield");
-        wv.setWebChromeClient(new WebChromeClient() {
-            @Override
-            public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
-                fileCallback = cb;
-                startActivityForResult(p.createIntent(), 202);
-                return true;
-            }
-        });
-        setContentView(wv);
-        wv.loadUrl("file:///android_asset/index.html");
     }
 
     @Override
