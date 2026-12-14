@@ -1039,17 +1039,60 @@ setInterval(guaranteeCurtain, 500);
   const STORAGE_KEY = "nawa_saved_conversation_v1";
 
   function buildInstantReply(q) {
-    const isOffline = !navigator.onLine;
-    const tag = isOffline ? "✈️ [وضع الطيران • الذاكرة المحلية]" : "⚡ [استجابة فورية • نواة Nawa AI - Jutsu-32]";
     const t = (q || "").trim();
-    if (!t) return `${tag}\nأهلاً بك أخي صادق، أنا جاهز لخدمتك فوراً.`;
-    if (t.includes("عقد") || t.includes("محام") || t.includes("قانون"))
-      return `${tag}\n⚖️ المستشار القانوني: ألصق بنود العقد وسأفحص لك الثغرات والشروط المجحفة فوراً.`;
-    if (t.includes("نخيل") || t.includes("زراع") || t.includes("ري"))
-      return `${tag}\n🌴 المستشار الزراعي: يُنصح بالري المنظم صباحاً أو مساءً وتسميد التربة حسب الموسم لتقليل الهدر.`;
-    if (t.includes("سعر") || t.includes("شراء") || t.includes("جدوى"))
-      return `${tag}\n💰 التحليل الاقتصادي: اذكر المواصفات والتكلفة وسأحسب لك الجدوى والسعر العادل فوراً.`;
-    return `${tag}\nتم استلام طلبك: "${t}"\nأنا معك الآن، كيف تحب أن ننفذ الخطوة التالية؟`;
+    if (!t) return "تفضل أخي صادق، كيف أساعدك؟";
+
+    // Natural conversational responses without repetitive tags
+    if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
+      const greets = [
+        "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟",
+        "يا هلا وغلا، جاهز لأي مهمة أو استشارة تحتاجها.",
+        "حياك الله، تفضل اطرح فكرتك أو سؤالك."
+      ];
+      return greets[Math.floor(Math.random() * greets.length)];
+    }
+    if (t.includes("كيف حالك") || t.includes("شلونك") || t.includes("اخبارك")) {
+      return "الحمد لله بأفضل حال وجاهز لخدمتك بكل طاقتي. أنت طمني عنك، شلون أمورك ومشاريعك؟";
+    }
+    if (t.includes("عقد") || t.includes("قانون") || t.includes("محام")) {
+      return "تفضل أرسل بنود العقد أو تفاصيل الاتفاق، وسأكشف لك أي ثغرات أو التزامات مخفية قبل التوقيع.";
+    }
+    if (t.includes("نخيل") || t.includes("زراع") || t.includes("ري")) {
+      return "للحصول على أفضل إنتاج وتوفير المياه، اعتمد الري الصباحي أو المسائي المنتظم وحدد لي نوع التربة أو الموسم لأعطيك برنامج التسميد الدقيق.";
+    }
+    if (t.includes("سعر") || t.includes("شراء") || t.includes("جدوى") || t.includes("مشروع")) {
+      return "اذكر لي تفاصيل المشروع أو المواصفات والسعر المطلوب، وسأحسب لك التكلفة العادلة وأفضل طريقة لتقليل الهدر.";
+    }
+    if (t.includes("مهام") || t.includes("موعد") || t.includes("وقت") || t.includes("تنظيم")) {
+      return "رتب لي أهم 3 أعمال عندك اليوم، وسأقسمها لك حسب الأولوية والوقت المناسب حتى تنجزها بدون إرهاق.";
+    }
+
+    // If online, fetch real AI answer asynchronously and update the bubble smoothly
+    if (navigator.onLine) {
+      setTimeout(async () => {
+        try {
+          const res = await fetch("https://pollinations.ai" + encodeURIComponent("أجب باختصار واحترافية باللغة العربية كمساعد ذكي عملي: " + t));
+          if (res.ok) {
+            const ans = (await res.text()).trim();
+            if (ans && ans.length > 2) {
+              const chat = document.getElementById("chat");
+              if (chat) {
+                const bubbles = chat.querySelectorAll("div");
+                for (let i = bubbles.length - 1; i >= 0; i--) {
+                  if (bubbles[i].innerText.includes("جاري جلب الإجابة")) {
+                    bubbles[i].innerText = ans;
+                    break;
+                  }
+                }
+              }
+            }
+          }
+        } catch(e) {}
+      }, 10);
+      return "جاري جلب الإجابة الذكية...";
+    }
+
+    return "تفضل، وضح لي أكثر عن طلبك بخصوص (" + t + ") حتى أعطيك الحل الجاهز من الذاكرة المحلية.";
   }
 
   // Save chat HTML continuously whenever messages exist
