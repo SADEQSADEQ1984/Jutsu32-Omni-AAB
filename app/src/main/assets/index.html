@@ -261,6 +261,18 @@ window.addEventListener("load", function() {
     width: auto !important;
   }
 </style>
+<script>
+setInterval(() => {
+  document.querySelectorAll("canvas, svg").forEach(el => { if (!el.closest(".dock, .curtain, button")) el.style.display = "none"; });
+  document.querySelectorAll("div, h1, h2, span, p").forEach(el => {
+    if (el.closest(".dock, .curtain") || el.style.position === "fixed") return;
+    const t = (el.innerText || "").trim();
+    if (el.children.length === 0 && (t === "Nawa AI" || t === "JUTSU-32")) el.style.display = "none";
+    const r = el.getBoundingClientRect();
+    if (el.children.length === 0 && t === "" && r.height > 40 && r.width > 160) el.style.display = "none";
+  });
+}, 250);
+</script>
 </head>
 <body>
 
