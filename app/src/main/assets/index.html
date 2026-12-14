@@ -667,5 +667,108 @@ document.addEventListener("DOMContentLoaded", rebuildCurtain);
 setTimeout(rebuildCurtain, 400);
 </script>
 
+
+<!-- NAWA_SHARED_ROOM_START -->
+<script src="https://unpkg.com"></script>
+<div id="roomBox" style="display:none;position:fixed;inset:0;background:rgba(15,23,42,0.65);z-index:99999;align-items:center;justify-content:center;padding:16px;direction:rtl;">
+  <div style="background:#fff;border-radius:20px;max-width:410px;width:100%;padding:18px;box-shadow:0 20px 40px rgba(0,0,0,0.25);text-align:right;">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:12px;">
+      <strong style="font-size:16px;color:#1e40af;">👥 غرفة الدراسة والعمل المشتركة</strong>
+      <button onclick="document.getElementById('roomBox').style.display='none'" style="border:none;background:#f1f5f9;border-radius:50%;width:28px;height:28px;font-weight:bold;">✕</button>
+    </div>
+    <p style="font-size:12px;color:#475569;margin:0 0 10px 0;">ناقش مشروعك أو دراستك مباشرة مع زميلك بحضور نواة Nawa AI كمساعد ذكي مشترك.</p>
+    <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:12px;padding:10px;margin-bottom:10px;">
+      <div style="font-size:11px;color:#64748b;">رمز غرفتك المباشر:</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <code id="myRoomId" style="font-size:14px;font-weight:bold;color:#0f172a;">جاري التوليد...</code>
+        <button onclick="copyRoomCode()" style="background:#2563eb;color:#fff;border:none;border-radius:8px;padding:5px 10px;font-size:12px;">نسخ الرمز</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:6px;margin-bottom:10px;">
+      <input id="peerRoomInput" type="text" placeholder="أدخل رمز غرفة زميلك للانضمام..." style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-size:12px;">
+      <button onclick="joinSharedRoom()" style="background:#16a34a;color:#fff;border:none;border-radius:10px;padding:0 14px;font-size:12px;font-weight:bold;">انضمام</button>
+    </div>
+    <div id="roomStatus" style="font-size:11px;color:#0284c7;margin-bottom:8px;">الحالة: جاهز للاتصال المباشر (P2P)</div>
+    <div id="roomFeed" style="height:140px;overflow-y:auto;background:#f1f5f9;border-radius:10px;padding:8px;font-size:12px;margin-bottom:8px;"></div>
+    <div style="display:flex;gap:6px;">
+      <input id="roomMsgInput" type="text" placeholder="اكتب رسالة للجلسة المشتركة..." style="flex:1;border:1px solid #cbd5e1;border-radius:10px;padding:8px;font-size:12px;">
+      <button onclick="sendRoomMsg()" style="background:#1e40af;color:#fff;border:none;border-radius:10px;padding:0 12px;font-size:12px;">إرسال</button>
+    </div>
+  </div>
+</div>
+
+<script>
+let nawaPeer = null, nawaConn = null;
+function initSharedRoom() {
+  if (nawaPeer || typeof Peer === "undefined") return;
+  const code = "NAWA-" + Math.floor(100000 + Math.random() * 900000);
+  nawaPeer = new Peer(code);
+  nawaPeer.on("open", id => {
+    const el = document.getElementById("myRoomId");
+    if (el) el.textContent = id;
+  });
+  nawaPeer.on("connection", conn => {
+    nawaConn = conn;
+    setupRoomConn();
+    document.getElementById("roomStatus").textContent = "✅ انضم زميلك إلى الغرفة بنجاح!";
+  });
+}
+function setupRoomConn() {
+  if (!nawaConn) return;
+  nawaConn.on("data", data => {
+    appendRoomMsg("زميلك", data);
+    const inp = document.getElementById("inp");
+    if (inp && data.startsWith("@نواة")) { inp.value = data.replace("@نواة", "").trim(); if(typeof go==="function") go(); }
+  });
+}
+function joinSharedRoom() {
+  const target = document.getElementById("peerRoomInput").value.trim();
+  if (!target || !nawaPeer) return;
+  nawaConn = nawaPeer.connect(target);
+  nawaConn.on("open", () => {
+    setupRoomConn();
+    document.getElementById("roomStatus").textContent = "✅ متصل الآن بغرفة: " + target;
+  });
+}
+function sendRoomMsg() {
+  const box = document.getElementById("roomMsgInput");
+  const txt = box.value.trim();
+  if (!txt) return;
+  appendRoomMsg("أنت", txt);
+  if (nawaConn && nawaConn.open) nawaConn.send(txt);
+  box.value = "";
+}
+function appendRoomMsg(sender, text) {
+  const feed = document.getElementById("roomFeed");
+  if (feed) {
+    feed.innerHTML += `<div style="margin-bottom:5px;"><b>${sender}:</b> ${text}</div>`;
+    feed.scrollTop = feed.scrollHeight;
+  }
+}
+function copyRoomCode() {
+  const code = document.getElementById("myRoomId").textContent;
+  navigator.clipboard?.writeText(code);
+  alert("تم نسخ رمز الغرفة: " + code + "\nأرسله لزميلك للانضمام معك.");
+}
+function openSharedRoom() {
+  if (typeof toggleCurtain === "function") toggleCurtain(false);
+  document.getElementById("roomBox").style.display = "flex";
+  initSharedRoom();
+}
+// Inject button into curtain list
+setInterval(() => {
+  const cl = document.getElementById("clist");
+  if (cl && !document.getElementById("btn-shared-room")) {
+    const b = document.createElement("button");
+    b.id = "btn-shared-room";
+    b.className = "citem";
+    b.innerHTML = `<span style="font-size:22px">👥</span><span>غرفة عمل مشتركة</span>`;
+    b.onclick = openSharedRoom;
+    cl.insertBefore(b, cl.firstChild);
+  }
+}, 800);
+</script>
+<!-- NAWA_SHARED_ROOM_END -->
+
 </body>
 </html>
