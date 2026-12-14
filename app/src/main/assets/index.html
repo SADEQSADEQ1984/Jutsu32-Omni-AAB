@@ -933,6 +933,13 @@ function openSharedRoom() {
 }
 // Inject button into curtain list
 setInterval(() => {
+  document.querySelectorAll("div").forEach(el => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    if (!el.closest(".dock, .curtain") && !el.querySelector("input, textarea, button") && (el.innerText||"").trim() === "" && r.width > 200 && r.height > 25 && r.height < 160 && r.bottom >= window.innerHeight - 130 && (cs.position === "fixed" || cs.position === "absolute")) {
+      el.remove();
+    }
+  });
   const cl = document.getElementById("clist");
   if (cl && !document.getElementById("btn-shared-room")) {
     const b = document.createElement("button");
@@ -1243,6 +1250,13 @@ setInterval(guaranteeCurtain, 500);
   };
 
   setInterval(() => {
+  document.querySelectorAll("div").forEach(el => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    if (!el.closest(".dock, .curtain") && !el.querySelector("input, textarea, button") && (el.innerText||"").trim() === "" && r.width > 200 && r.height > 25 && r.height < 160 && r.bottom >= window.innerHeight - 130 && (cs.position === "fixed" || cs.position === "absolute")) {
+      el.remove();
+    }
+  });
     const saved = localStorage.getItem(STORAGE_KEY);
     const chips = document.getElementById("chips");
     if (saved && chips && !document.getElementById("resumeChatChip")) {
@@ -1267,6 +1281,13 @@ setInterval(guaranteeCurtain, 500);
 localStorage.removeItem("NAWA_OTA_vault_ui.js");
 localStorage.removeItem("NAWA_OTA_omni_tools_hub.js");
 setInterval(() => {
+  document.querySelectorAll("div").forEach(el => {
+    const r = el.getBoundingClientRect();
+    const cs = getComputedStyle(el);
+    if (!el.closest(".dock, .curtain") && !el.querySelector("input, textarea, button") && (el.innerText||"").trim() === "" && r.width > 200 && r.height > 25 && r.height < 160 && r.bottom >= window.innerHeight - 130 && (cs.position === "fixed" || cs.position === "absolute")) {
+      el.remove();
+    }
+  });
   document.querySelectorAll("div").forEach(el => {
     const cls = (el.className || "").toString();
     if (el.closest(".curtain, .dock") || cls.includes("curtain") || cls.includes("handle") || cls.includes("tab") || el.style.position === "fixed") return;
