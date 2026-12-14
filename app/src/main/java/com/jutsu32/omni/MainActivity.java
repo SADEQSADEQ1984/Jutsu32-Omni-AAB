@@ -9,12 +9,12 @@ import android.view.WindowManager;
 import android.webkit.*;
 import android.Manifest;
 import java.io.File;
-import com.google.mediapipe.tasks.genai.llminference.LlmInference;
+
 
 public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private static boolean shieldLoaded = false;
-    private LlmInference localLlm = null;
+    private Object localLlm = null;
     private boolean llmReady = false;
 
     static {
