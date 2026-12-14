@@ -180,6 +180,22 @@ body{background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 55%,#e2e8f0 100%);colo
   }
 </style>
 <script>
+
+function buildSmartFallback(rawQ) {
+  const q = (rawQ || "").trim();
+  const isGibberish = q.length < 3 || (/^[a-zA-Z]+$/.test(q) && !/[aeiouAEIOU]/.test(q)) || /^(.)\1+$/.test(q);
+  if (isGibberish) {
+    return {
+      main: "لم يتضح المقصود من هذه الرسالة؛ هل تقصد مصطلحاً تقنياً أو فكرة مشروع محدد؟ اكتب سؤالك بوضوح وسأجيبك مباشرة.",
+      follow: "هل تود البحث في مجال الطاقة والبطاريات أم البرمجة والأمن السايبراني؟"
+    };
+  }
+  return {
+    main: "تم تحليل طلبك. للحصول على إجابة معرفية مفصلة ومباشرة حول هذا الموضوع، تأكد من اتصال الشبكة أو اختر أحد المحركات المتخصصة من القائمة الجانبية.",
+    follow: "هل تريد صياغة خطة عمل تنفيذية أم تحليلاً تقنياً مختصراً؟"
+  };
+}
+
 window.addEventListener("load", function() {
   if (typeof rebuildCurtain === "function") rebuildCurtain();
 });
@@ -1223,8 +1239,8 @@ setInterval(guaranteeCurtain, 500);
           answerPart = `لصناعة وتصميم (${keyword}) بنجاح، نرتكز على 3 مراحل هندسية أساسية:\n1️⃣ الهيكل والديناميكا: اختيار جسم خفيف ومتوازن يقلل المقاومة.\n2️⃣ منظومة الدفع والطاقة: تحديد قوة الدفع المناسبة للوزن الكلي.\n3️⃣ التوجيه والاستقرار: ضبط مركز الثقل وأنظمة التحكم والسلامة.`;
           questionPart = `أي مرحلة تحب نفصّلها أولاً بخصوص (${keyword}): الدفع والطاقة أم تصميم الهيكل؟`;
         } else if (keyword) {
-          answerPart = `بخصوص (${keyword})، الموضوع يعتمد على تحديد الهدف الفني أولاً ثم اختيار الأدوات المناسبة بأعلى كفاءة وأقل هدر.`;
-          questionPart = `تحب أعطيك خطوات التنفيذ العملية لـ (${keyword}) لو نشرح الجانب العلمي؟`;
+          answerPart = buildSmartFallback(typeof q!=="undefined"?q:(typeof text!=="undefined"?text:"")).main;
+          questionPart = buildSmartFallback(typeof q!=="undefined"?q:(typeof text!=="undefined"?text:"")).follow;
         } else {
           answerPart = "فهمت ملاحظتك أخي صادق؛ تم ضبط التركيز ليكون الجواب مباشراً وعملياً في صلب الموضوع دون حشو.";
           questionPart = "اطرح سؤالك المحدد الآن لنبدأ بالتفصيل العملي؟";
