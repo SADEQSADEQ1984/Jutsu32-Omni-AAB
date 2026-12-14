@@ -1222,8 +1222,8 @@ setInterval(guaranteeCurtain, 500);
           answerPart = `لصناعة وتصميم (${keyword}) بنجاح، نرتكز على 3 مراحل هندسية أساسية:\n1️⃣ الهيكل والديناميكا: اختيار جسم خفيف ومتوازن يقلل المقاومة.\n2️⃣ منظومة الدفع والطاقة: تحديد قوة الدفع المناسبة للوزن الكلي.\n3️⃣ التوجيه والاستقرار: ضبط مركز الثقل وأنظمة التحكم والسلامة.`;
           questionPart = `أي مرحلة تحب نفصّلها أولاً بخصوص (${keyword}): الدفع والطاقة أم تصميم الهيكل؟`;
         } else if (keyword) {
-          answerPart = `بخصوص (${keyword})، الموضوع يعتمد على تحديد الهدف الفني أولاً ثم اختيار الأدوات المناسبة بأعلى كفاءة وأقل هدر.`;
-          questionPart = `تحب أعطيك خطوات التنفيذ العملية لـ (${keyword}) لو نشرح الجانب العلمي؟`;
+          answerPart = await window.NawaDialogueBrain.askLiveDialogue(typeof q!=="undefined"?q:(typeof text!=="undefined"?text:"مرحباً"));
+          questionPart = "";
         } else {
           answerPart = "فهمت ملاحظتك أخي صادق؛ تم ضبط التركيز ليكون الجواب مباشراً وعملياً في صلب الموضوع دون حشو.";
           questionPart = "اطرح سؤالك المحدد الآن لنبدأ بالتفصيل العملي؟";
@@ -1263,38 +1263,22 @@ setInterval(guaranteeCurtain, 500);
   }, 300);
 })();
 </script>
-<style id="j32-all-in-one">
-  canvas, svg.orb, [class*="orb"], [class*="gem"], [class*="crystal"] { display: none !important; }
-  button[title*="إعدادات"], #nawaToolsFab { display: none !important; }
-  .dock::before, .dock::after, main::after, #chat::after, .stage::after { display: none !important; content: none !important; }
-  .dock { background: #ffffff !important; box-shadow: none !important; border-top: 1px solid #cbd5e1 !important; }
-  main, #chat, .chat, #messages, .messages { padding-bottom: 95px !important; mask-image: none !important; -webkit-mask-image: none !important; }
+<style id="j32-surgical">
+  canvas, .orb, [class*="orb"], [class*="gem"], [class*="core-box"] { display: none !important; }
+  .bubble.bot, .msg.bot, .reply, [class*="bot"], [class*="reply"] {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    border-radius: 0 !important; color: #000000 !important; font-weight: 800 !important;
+    width: 100% !important; max-width: 100% !important;
+  }
+  .dock::before, .dock::after { display: none !important; }
 </style>
 <script>
-localStorage.removeItem("NAWA_OTA_vault_ui.js");
-localStorage.removeItem("NAWA_OTA_omni_tools_hub.js");
 setInterval(() => {
-  document.querySelectorAll("div").forEach(el => {
-    const cls = (el.className || "").toString();
-    if (el.closest(".curtain, .dock") || cls.includes("curtain") || cls.includes("handle") || cls.includes("tab")) return;
-    const r = el.getBoundingClientRect();
-    const cs = getComputedStyle(el);
-    if (!el.querySelector("input, textarea, button") && (el.innerText||"").trim() === "" && r.width > 180 && r.height > 20 && r.height < 180 && r.bottom >= window.innerHeight - 140 && (cs.position === "fixed" || cs.position === "absolute")) {
-      el.remove();
-      return;
-    }
-    const t = (el.innerText || "").replace(/\s+/g, " ").trim();
-    if (t === "Nawa AI JUTSU-32" || t === "Nawa AI" || t === "JUTSU-32") { el.style.display = "none"; return; }
-    if (t.length > 0 && !el.querySelector("input, textarea, button") && r.width < window.innerWidth * 0.92) {
-      el.style.setProperty("background", "transparent", "important");
-      el.style.setProperty("border", "none", "important");
-      el.style.setProperty("box-shadow", "none", "important");
-      el.style.setProperty("border-radius", "0", "important");
-      el.style.setProperty("color", "#000000", "important");
-      el.style.setProperty("font-weight", "800", "important");
-    }
+  document.querySelectorAll("div, h1, h2, span, p").forEach(el => {
+    if (el.closest(".curtain, .dock")) return;
+    const t = (el.innerText || "").trim();
+    if (el.children.length === 0 && (t === "Nawa AI" || t === "JUTSU-32")) el.style.display = "none";
   });
 }, 250);
 </script>
 </body>
-</html>
