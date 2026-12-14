@@ -979,13 +979,62 @@ window.NAWA_FALLBACK_SECTORS = [
       {t:"🕵️ كشف الثغرات وتأمين الشبكات", q:"اعطني قائمة فحص أمني شاملة لتأمين خادم أو تطبيق"}
     ]}
   ];
-
+function guaranteeCurtain() {
+  const cl = document.getElementById("clist");
+  if (!cl) return;
+  const secs = (typeof NawaCore !== "undefined" && NawaCore.sectors) ? NawaCore.sectors : (window.NAWA_FALLBACK_SECTORS || []);
+  if (cl.children.length < 3 && secs.length > 0) {
+    cl.innerHTML = "";
+    const tools = [
+      { icon: "🧭", title: "الملاحة والـ GPS الصوتي", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("gpsBox"); } },
+      { icon: "🔔", title: "منبه المواعيد والمهام", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("alarmBox"); } }
+    ];
+    tools.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "citem";
+      b.innerHTML = `<span style="font-size:22px">${t.icon}</span><span>${t.title}</span>`;
+      b.onclick = t.fn;
+      cl.appendChild(b);
+    });
+    secs.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "citem" + (i === 0 ? " act" : "");
+      const pts = s.name.split(" ");
+      b.innerHTML = `<span style="font-size:22px">${pts[0]}</span><span>${pts.slice(1).join(" ")}</span>`;
+      b.onclick = () => {
+        document.querySelectorAll(".citem").forEach(x => x.classList.remove("act"));
+        b.classList.add("act");
+        if (typeof NawaCore !== "undefined") NawaCore.state.sector = s.id;
+        if (document.getElementById("hero")) document.getElementById("hero").style.display = "block";
+        if (document.getElementById("htitle")) document.getElementById("htitle").textContent = s.name;
+        if (document.getElementById("chips")) {
+          document.getElementById("chips").innerHTML = (s.chips || []).map(x => x.url ? `<div class="chip" onclick="openPip('${x.url}','${x.t}')"><span>${x.t}</span><span>↗</span></div>` : `<div class="chip" onclick="qAsk('${x.q}')"><span>${x.t}</span><span>↖</span></div>`).join("");
+        }
+        if (typeof toggleCurtain === "function") toggleCurtain(false);
+      };
+      cl.appendChild(b);
+    });
+  }
+  // Add live invite button inside chat input bar
+  const inp = document.getElementById("inp");
+  if (inp && inp.parentElement && !document.getElementById("chatInviteBtn")) {
+    const ib = document.createElement("button");
+    ib.id = "chatInviteBtn";
+    ib.type = "button";
+    ib.title = "دعوة صديق للمحادثة";
+    ib.innerHTML = "👥+";
+    ib.style.cssText = "border:none;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:6px 9px;font-size:14px;font-weight:bold;cursor:pointer;margin-left:4px;";
+    ib.onclick = () => { if(typeof openSharedRoom === "function") openSharedRoom(); };
+    inp.parentElement.insertBefore(ib, inp);
+  }
+}
+setInterval(guaranteeCurtain, 500);
 </script>
 
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 
-<script>
-["nawa_saved_conversation_v1","nawa_saved_conversation_v2","nawa_saved_conversation_v3","nawa_saved_conversation_v4","nawa_saved_conversation_v5","nawa_saved_conversation_v6","nawa_saved_conversation_v7"].forEach(k => localStorage.removeItem(k));
-</script>
+
+
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
 <style>
   #chat {
@@ -1001,63 +1050,16 @@ window.NAWA_FALLBACK_SECTORS = [
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_saved_conversation_v8";
-  window._topicMemory = "";
-
-  // Re-attach guaranteeCurtain & chatInviteBtn cleanly inside proper <script> tag
-  function initCurtainAndInvite() {
-    const cl = document.getElementById("clist");
-    const secs = (typeof NawaCore !== "undefined" && NawaCore.sectors) ? NawaCore.sectors : (window.NAWA_FALLBACK_SECTORS || []);
-    if (cl && cl.children.length < 3 && secs.length > 0) {
-      cl.innerHTML = "";
-      [
-        { icon: "🧭", title: "الملاحة والـ GPS الصوتي", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("gpsBox"); } },
-        { icon: "🔔", title: "منبه المواعيد والمهام", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("alarmBox"); } }
-      ].forEach(t => {
-        const b = document.createElement("button");
-        b.className = "citem";
-        b.innerHTML = `<span style="font-size:22px">${t.icon}</span><span>${t.title}</span>`;
-        b.onclick = t.fn;
-        cl.appendChild(b);
-      });
-      secs.forEach((s, i) => {
-        const b = document.createElement("button");
-        b.className = "citem" + (i === 0 ? " act" : "");
-        const pts = s.name.split(" ");
-        b.innerHTML = `<span style="font-size:22px">${pts[0]}</span><span>${pts.slice(1).join(" ")}</span>`;
-        b.onclick = () => {
-          document.querySelectorAll(".citem").forEach(x => x.classList.remove("act"));
-          b.classList.add("act");
-          if (typeof NawaCore !== "undefined") NawaCore.state.sector = s.id;
-          if (document.getElementById("hero")) document.getElementById("hero").style.display = "block";
-          if (document.getElementById("htitle")) document.getElementById("htitle").textContent = s.name;
-          if (document.getElementById("chips")) {
-            document.getElementById("chips").innerHTML = (s.chips || []).map(x => x.url ? `<div class="chip" onclick="openPip('${x.url}','${x.t}')"><span>${x.t}</span><span>↗</span></div>` : `<div class="chip" onclick="qAsk('${x.q}')"><span>${x.t}</span><span>↖</span></div>`).join("");
-          }
-          if (typeof toggleCurtain === "function") toggleCurtain(false);
-        };
-        cl.appendChild(b);
-      });
-    }
-    const inp = document.getElementById("inp");
-    if (inp && inp.parentElement && !document.getElementById("chatInviteBtn")) {
-      const ib = document.createElement("button");
-      ib.id = "chatInviteBtn";
-      ib.type = "button";
-      ib.title = "دعوة صديق للمحادثة";
-      ib.innerHTML = "👥+";
-      ib.style.cssText = "border:none;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:6px 9px;font-size:14px;font-weight:bold;cursor:pointer;margin-left:4px;";
-      ib.onclick = () => { if(typeof openSharedRoom === "function") openSharedRoom(); };
-      inp.parentElement.insertBefore(ib, inp);
-    }
-  }
+  const STORAGE_KEY = "nawa_saved_conversation_v6";
 
   window.getLatestUserText = function() {
     if (window._lastUserQ && window._lastUserQ.trim()) return window._lastUserQ.trim();
     const chat = document.getElementById("chat");
     if (chat) {
       const bubbles = Array.from(chat.children).filter(el => el.innerText && el.innerText.trim().length > 0);
-      if (bubbles.length > 0) return bubbles[bubbles.length - 1].innerText.trim();
+      if (bubbles.length > 0) {
+        return bubbles[bubbles.length - 1].innerText.trim();
+      }
     }
     return "";
   };
@@ -1065,7 +1067,9 @@ window.NAWA_FALLBACK_SECTORS = [
   document.addEventListener("input", e => {
     const el = e.target;
     if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.id !== "peerRoomInput" && el.id !== "roomMsgInput") {
-      if (el.value && el.value.trim()) window._lastUserQ = el.value.trim();
+      if (el.value && el.value.trim()) {
+        window._lastUserQ = el.value.trim();
+      }
     }
   }, true);
 
@@ -1074,45 +1078,36 @@ window.NAWA_FALLBACK_SECTORS = [
     window._lastUserQ = "";
     if (!t) return "تفضل أخي صادق، اكتب ما يدور في بالك وسأساعدك فوراً.";
 
-    if (/^[123١٢٣]$/.test(t) && window._topicMemory) {
-      const topic = window._topicMemory;
-      if (t === "1" || t === "١") return `📘 شرح وتوضيح الفكرة حول (${topic}):\nتعتمد الفكرة على فهم الأساس العلمي والعملي للموضوع وتحديد الهدف بدقة قبل البدء. اكتب سؤالك التفصيلي لأشرح لك أي نقطة.`;
-      if (t === "2" || t === "٢") return `🛠️ خطوات التنفيذ العملية لـ (${topic}):\n1. تحديد الأدوات والموارد بأقل تكلفة.\n2. بناء نموذج أولي وتجربته.\n3. مراجعة النتائج وتطوير الأداء.`;
-      if (t === "3" || t === "٣") return `🔍 تدقيق وتصحيح المسار حول (${topic}):\nلضمان الدقة والمصداقية، اعتمد المعايير الهندسية والعملية الموثوقة وتجنب التقديرات العشوائية.`;
+    // 1. Study & Difficult Lessons (Human-centric guidance + choices)
+    if (t.includes("دروس") || t.includes("قراي") || t.includes("اقرا") || t.includes("دراسة") || t.includes("امتحان") || t.includes("صعب")) {
+      return "ولا يهمك، تقدر تتجاوز صعوبة الدروس بتقسيمها لأجزاء صغيرة. اكتب اسم المادة أو ألصق الفقرة الصعبة، واختر كيف نبدأ:\n1️⃣ تبسيط الشرح بكلمات سهلة.\n2️⃣ تلخيص أهم النقاط للحفظ السريع.\n3️⃣ أسئلة اختبار قصيرة لتثبيت المعلومة.";
     }
 
-    window._topicMemory = t;
-
+    // 2. Greetings & General Check-in
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
-      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n1️⃣ إنجاز مهمة أو تنظيم وقت.\n2️⃣ بحث ومعلومة سريعة.\n3️⃣ استشارة في مشروع أو دراسة.";
+      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n• إنجاز مهمة أو تنظيم وقت.\n• بحث ومعلومة سريعة.\n• استشارة في مشروع أو دراسة.";
     }
     if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
       return "الحمد لله بأفضل حال وجاهز. أنت شلونك؟ شنو الموضوع اللي شاغل بالك حالياً حتى نرتبه سوا؟";
     }
 
+    // 3. Online Live AI with Human Correction & Choices Prompt
     if (navigator.onLine) {
       const bid = "ans_" + Date.now();
       setTimeout(async () => {
         let finalAnswer = "";
         try {
-          const res = await fetch("https://pollinations.ai", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              messages: [
-                { role: "system", content: "أنت مساعد ذكي عملي وموجز. أجب باللغة العربية باختصار ووضوح، صحح أي خطأ بلطف، واختم ردك بـ 3 خيارات مرقمة قصيرة للخطوة التالية." },
-                { role: "user", content: t }
-              ],
-              model: "openai"
-            })
-          });
-          if (res.ok) finalAnswer = (await res.text()).trim();
+          const sysPrompt = "أنت مساعد ذكي عملي تتعامل مع كلام البشر العفوي والعشوائي. أجب باللغة العربية باختصار ووضوح، وإذا كان كلام المستخدم غير مكتمل أو فيه خطأ صحح له المسار بلطف ثم قدم له 3 خيارات قصيرة وواضحة للخطوة التالية. كلام المستخدم: " + t;
+          const aiRes = await fetch("https://pollinations.ai" + encodeURIComponent(sysPrompt));
+          if (aiRes.ok) {
+            finalAnswer = (await aiRes.text()).trim();
+          }
         } catch (e) {}
 
         const el = document.getElementById(bid);
         if (el) {
           el.style.whiteSpace = "pre-line";
-          el.textContent = finalAnswer || (`فهمت قصدك بخصوص: (${t}). حتى أخدمك بأدق شكل، اختر رقم المسار:\n1️⃣ شرح وتوضيح الفكرة.\n2️⃣ خطوات عملية للتنفيذ.\n3️⃣ تصحيح وتدقيق المعلومات.`);
+          el.textContent = finalAnswer || ("فهمت قصدك بخصوص: (" + t + "). حتى أخدمك بأدق شكل، اختر واحداً من هذه المسارات:\n1️⃣ شرح وتوضيح الفكرة.\n2️⃣ خطوات عملية للتنفيذ.\n3️⃣ تصحيح وتدقيق المعلومات.");
           const chat = document.getElementById("chat");
           if (chat) {
             chat.scrollTop = chat.scrollHeight;
@@ -1120,10 +1115,11 @@ window.NAWA_FALLBACK_SECTORS = [
           }
         }
       }, 5);
-      return `<span id="${bid}">⚡ جاري معالجة طلبك وتجهيز الخيارات...</span>`;
+
+      return `<span id="${bid}">⚡ جاري تحليل كلامك وتجهيز الخيارات...</span>`;
     }
 
-    return `✈️ [وضع الطيران]: تم حفظ موضوع (${t}). اختر رقم المسار:\n1️⃣ شرح الفكرة.\n2️⃣ خطوات التنفيذ.`;
+    return "✈️ [وضع الطيران]: سجلت كلامك (" + t + "). اختر مسار العمل:\n1️⃣ حفظ كمهمة.\n2️⃣ تنظيم وتلخيص محلي.";
   };
 
   window.restorePreviousChat = function() {
@@ -1137,7 +1133,6 @@ window.NAWA_FALLBACK_SECTORS = [
   };
 
   setInterval(() => {
-    initCurtainAndInvite();
     const saved = localStorage.getItem(STORAGE_KEY);
     const chips = document.getElementById("chips");
     if (saved && chips && !document.getElementById("resumeChatChip")) {
@@ -1149,11 +1144,7 @@ window.NAWA_FALLBACK_SECTORS = [
       div.onclick = window.restorePreviousChat;
       chips.insertBefore(div, chips.firstChild);
     }
-  }, 300);
-
-  if ('serviceWorker' in navigator) {
-    navigator.serviceWorker.register('./sw.js');
-  }
+  }, 200);
 })();
 </script>
 </body>
