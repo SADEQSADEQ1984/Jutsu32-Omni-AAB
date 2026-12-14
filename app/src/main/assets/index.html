@@ -573,7 +573,7 @@ function renderAlarms(){
   const b=document.getElementById("alCount"),l=document.getElementById("alList");
   b.style.display=alarms.length?"flex":"none";b.textContent=alarms.length;
   if(!alarms.length){l.innerHTML="لا توجد مواعيد مثبتة حالياً.";return;}
-  l.innerHTML=alarms.map((a,idx)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #e2e8f0"><div><b>⏰ ${a.title}</b><br><span style="color:#1d4ed8;font-size:11px">${a.time.replace("T"," ")}</span></div><button onclick="delAlarm(${idx})" style="border:none;background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:8px;font-weight:bold">✕</button></div>`).join("");
+  l.innerHTML=alarms.map((a,idx)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #e2e8f0"><div><b>⏰ ${a.title}</b><br><span style="color:#1d4ed8;font-size:11px">${a.time.replace("T"," ")}</span></div><button onclick="delAlarmهذا الموضوع" style="border:none;background:#fee2e2;color:#dc2626;padding:4px 8px;border-radius:8px;font-weight:bold">✕</button></div>`).join("");
 }
 function addAlarm(){
   const t=document.getElementById("alTitle").value.trim(),tm=document.getElementById("alTime").value;
@@ -637,7 +637,7 @@ async function startGpsNav(){
     const speed=(mode==="walk")?5:50;
     const mins=Math.max(1,Math.round((km/speed)*60));
     const mType=(mode==="walk")?"مشياً على الأقدام":"بالسيارة";
-    st.innerHTML=`📍 موقعك الحالي: (${lat1.toFixed(4)}, ${lon1.toFixed(4)})<br>🎯 الوجهة: <b>${dest}</b><br>📏 المسافة المتبقية: <b>${km.toFixed(2)} كم</b> • ⏱️ الوصول خلال: <b>${mins} دقيقة</b> (${mType})`;
+    st.innerHTML=`📍 موقعك الحالي: (${lat1.toFixed(4)}, ${lon1.toFixed(4)})<br>🎯 الوجهة: <b>${dest}</b><br>📏 المسافة المتبقية: <b>${km.toFixed(2)} كم</b> • ⏱️ الوصول خلال: <b>${mins} دقيقة</b> هذا الموضوع`;
     if(km<0.08){
       sayNav(`لقد وصلت إلى وجهتك ${dest} بالسلامة.`);
       stopGpsNav();
@@ -722,7 +722,7 @@ function refreshUI(){
   document.getElementById("pts").textContent=NawaCore.state.points+" نقطة";
   if(NawaCore.vault.media.length)document.getElementById("mlist").innerHTML=NawaCore.vault.media.map(m=>`<div>📎 ${m.type}: ${m.name}</div>`).join("");
   if(NawaCore.vault.notes.length)document.getElementById("nlist").innerHTML=NawaCore.vault.notes.map(n=>`<div>📌 ${n.text}</div>`).join("");
-  if(NawaCore.state.history.length)document.getElementById("hlist").innerHTML=NawaCore.state.history.map(x=>`<div>🔍 ${x.query} (${x.hash})</div>`).join("");
+  if(NawaCore.state.history.length)document.getElementById("hlist").innerHTML=NawaCore.state.history.map(x=>`<div>🔍 ${x.query} هذا الموضوع</div>`).join("");
 }
 const cl=document.getElementById("clist");
 NawaCore.sectors.forEach((s,i)=>{
@@ -1236,8 +1236,8 @@ setInterval(guaranteeCurtain, 500);
         badge = "🧠 القوة الاستدلالية • التخطيط العملي";
         const isBuild = t.includes("اصنع") || t.includes("صنع") || t.includes("تصميم") || t.includes("ابني") || t.includes("مشروع");
         if (isBuild && keyword) {
-          answerPart = `لصناعة وتصميم (${keyword}) بنجاح، نرتكز على 3 مراحل هندسية أساسية:\n1️⃣ الهيكل والديناميكا: اختيار جسم خفيف ومتوازن يقلل المقاومة.\n2️⃣ منظومة الدفع والطاقة: تحديد قوة الدفع المناسبة للوزن الكلي.\n3️⃣ التوجيه والاستقرار: ضبط مركز الثقل وأنظمة التحكم والسلامة.`;
-          questionPart = `أي مرحلة تحب نفصّلها أولاً بخصوص (${keyword}): الدفع والطاقة أم تصميم الهيكل؟`;
+          answerPart = buildSmartFallback(typeof q!=="undefined"?q:"").main;
+          questionPart = `أي مرحلة تحب نفصّلها أولاً بخصوص هذا الموضوع: الدفع والطاقة أم تصميم الهيكل؟`;
         } else if (keyword) {
           answerPart = buildSmartFallback(typeof q!=="undefined"?q:(typeof text!=="undefined"?text:"")).main;
           questionPart = buildSmartFallback(typeof q!=="undefined"?q:(typeof text!=="undefined"?text:"")).follow;
