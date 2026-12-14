@@ -29,19 +29,19 @@ public class MainActivity extends Activity {
     private void initSovereignLocalModel() {
         new Thread(() -> {
             try {
-                File modelFile = new File(getFilesDir(), "nawa_sovereign_model.bin");
-                if (modelFile.exists() && modelFile.length() > 1024) {
-                    LlmInference.LlmInferenceOptions options = LlmInference.LlmInferenceOptions.builder()
-                        .setModelPath(modelFile.getAbsolutePath())
-                        .setMaxTokens(512)
-                        .setTemperature(0.4f)
-                        .build();
-                    localLlm = LlmInference.createFromOptions(this, options);
+                File f = new File(getFilesDir(), "nawa_sovereign_model.bin");
+                if (f.exists() && f.length() > 1024) {
+                    Class<?> oc = Class.forName("com.google.mediapipe.tasks.genai.llminference.LlmInferenceOptions");
+                    Object b = oc.getMethod("builder").invoke(null);
+                    b.getClass().getMethod("setModelPath", String.class).invoke(b, f.getAbsolutePath());
+                    b.getClass().getMethod("setMaxTokens", int.class).invoke(b, 512);
+                    b.getClass().getMethod("setTemperature", float.class).invoke(b, 0.4f);
+                    Object opt = b.getClass().getMethod("build").invoke(b);
+                    Class<?> lc = Class.forName("com.google.mediapipe.tasks.genai.llminference.LlmInference");
+                    localLlm = lc.getMethod("createFromOptions", android.content.Context.class, oc).invoke(null, this, opt);
                     llmReady = true;
                 }
-            } catch (Throwable t) {
-                llmReady = false;
-            }
+            } catch (Throwable t) { llmReady = false; }
         }).start();
     }
 
