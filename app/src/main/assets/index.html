@@ -587,5 +587,92 @@ async function go(){
 }
 window.addEventListener("load",()=>{refreshUI();NawaCore.ota.sync(false);});
 </script>
+
+<style id="nawa-apps-drawer-fix">
+  .nawa-app-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px; direction: rtl; }
+  .nawa-app-item { background: #f4f7fb; border: 1px solid #dbe4f0; border-radius: 14px; padding: 12px 8px; text-align: center; cursor: pointer; transition: 0.2s; font-family: inherit; }
+  .nawa-app-item:active { transform: scale(0.96); background: #e6eef8; }
+  .nawa-app-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+  .nawa-app-title { font-size: 13px; font-weight: 700; color: #1e293b; }
+  .nawa-app-desc { font-size: 10px; color: #64748b; margin-top: 3px; }
+  #nawa-identity-modal { display:none; position:fixed; inset:0; background:rgba(15,23,42,0.6); z-index:99999; align-items:center; justify-content:center; padding:16px; direction:rtl; }
+  .nawa-modal-box { background:#fff; border-radius:20px; max-width:400px; width:100%; padding:20px; box-shadow:0 20px 40px rgba(0,0,0,0.2); text-align:right; }
+  .nawa-modal-sec { background:#f8fafc; border-right:3px solid #2563eb; padding:10px 12px; border-radius:8px; margin-bottom:10px; }
+  .nawa-modal-sec h4 { margin:0 0 4px 0; color:#1e40af; font-size:14px; }
+  .nawa-modal-sec p { margin:0; color:#334155; font-size:12px; line-height:1.5; }
+</style>
+
+
+  <div class="nawa-modal-box">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+      <strong style="font-size:16px;color:#0f172a;">نواة Nawa AI • Jutsu-32</strong>
+      ✕</button>
+    </div>
+    <div class="nawa-modal-sec"><h4>من نحن؟</h4><p>رفيقك الذكي لإدارة الحياة، صُمم ليختصر وقتك ويغنيك عن الهدر.</p></div>
+    <div class="nawa-modal-sec"><h4>كيف نعمل؟</h4><p>نتعرف على طبيعة عملك وأولوياتك لنقدم لك الحل الجاهز ونرتب مهامك كصديق مقرب.</p></div>
+    <div class="nawa-modal-sec"><h4>ماذا نريد؟</h4><p>حماية تركيزك وسلامتك البصرية وتحويل هاتفك إلى جوهرة إنجاز حقيقية.</p></div>
+    <div class="nawa-modal-sec" style="border-color:#16a34a;background:#f0fdf4;"><h4 style="color:#15803d;">حارس السلامة البصرية نشط</h4><p>ينبهك تلقائياً لأخذ استراحة عند تجاوز 3 ساعات من الاستخدام المتواصل.</p></div>
+  </div>
+</div>
+
+<script id="nawa-core-init">
+(function(){
+  const apps = [
+    { icon: "⚖️", title: "المحاكم والمحاماة", desc: "تدقيق عقود واستشارات", prompt: "أريد استشارة قانونية أو تدقيق عقد قبل التوقيع" },
+    { icon: "🩺", title: "الطبابة والصحة", desc: "إرشاد طبي ومتابعة", prompt: "أحتاج إرشاداً صحياً أو قراءة فحوصات طبية" },
+    { icon: "🍽️", title: "المطاعم والضيافة", desc: "ترشيح وحجز وطلبات", prompt: "اقترح لي أفضل المطاعم والوجبات المناسبة الآن" },
+    { icon: "🚗", title: "السياقة والنقل", desc: "مسارات وصيانة وتنقل", prompt: "ساعدني في تخطيط مسار رحلتي أو فحص أمور المركبة" },
+    { icon: "💼", title: "التوظيف الذكي", desc: "تحليل CV وتقديم فوري", prompt: "حلل سيرتي الذاتية ولخص لي أنسب الوظائف المتاحة" },
+    { icon: "📢", title: "ناشر الإعلانات", desc: "صياغة ونشر موحد", prompt: "أريد صياغة إعلان احترافي لنشره على كل المنصات" },
+    { icon: "🌴", title: "الزراعة والبيئة", desc: "عناية النخيل والري", prompt: "أعطني خطة عناية وتسميد للنخيل وترشيد المياه" },
+    { icon: "🗓️", title: "المرشد الشخصي", desc: "تنظيم المهام والمواعيد", prompt: "ساعدني في ترتيب مهامي ومواعيدي اليوم لمنع الهدر" }
+  ];
+
+  function populateDrawer() {
+    const allEls = document.querySelectorAll("div, aside, section");
+    for (let el of allEls) {
+      if (el.innerText && el.innerText.includes("تطبيقات Nawa AI") && el.offsetWidth > 150 && el.offsetWidth < 450) {
+        if (!el.querySelector(".nawa-app-grid")) {
+          const grid = document.createElement("div");
+          grid.className = "nawa-app-grid";
+          apps.forEach(a => {
+            const btn = document.createElement("div");
+            btn.className = "nawa-app-item";
+            btn.innerHTML = `<span class="nawa-app-icon">${a.icon}</span><div class="nawa-app-title">${a.title}</div><div class="nawa-app-desc">${a.desc}</div>`;
+            btn.onclick = () => {
+              const inp = document.querySelector("textarea, input[type=text]");
+              if (inp) { inp.value = a.prompt; inp.dispatchEvent(new Event("input", {bubbles:true})); inp.focus(); }
+              const closeBtn = el.querySelector("button");
+              if (closeBtn) closeBtn.click();
+            };
+            grid.appendChild(btn);
+          });
+          el.appendChild(grid);
+        }
+      }
+    }
+  }
+
+  function bindLogoModal() {
+    document.querySelectorAll("svg, canvas, img").forEach(el => {
+      if (el.clientHeight >= 80 && !el.dataset.modalBound) {
+        el.dataset.modalBound = "1";
+        el.style.cursor = "pointer";
+        el.addEventListener("click", () => {
+          document.getElementById("nawa-identity-modal").style.display = "flex";
+        });
+      }
+    });
+  }
+
+  // Visual Safety Timer (3 hours = 10800000 ms)
+  setTimeout(() => {
+    alert("تنبيه السلامة البصرية من Nawa AI: لقد أمضيت 3 ساعات متواصلة، حفاظاً على عينيك وتركيزك خذ استراحة قصيرة الآن.");
+  }, 10800000);
+
+  setInterval(() => { populateDrawer(); bindLogoModal(); }, 800);
+})();
+</script>
+
 </body>
 </html>
