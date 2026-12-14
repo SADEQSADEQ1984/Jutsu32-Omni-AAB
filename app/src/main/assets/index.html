@@ -1034,15 +1034,22 @@ setInterval(guaranteeCurtain, 500);
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
+<style>
+  #chat {
+    max-height: 68vh !important;
+    overflow-y: auto !important;
+    padding-bottom: 24px !important;
+    scroll-behavior: smooth !important;
+  }
+</style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_saved_conversation_v1";
+  const STORAGE_KEY = "nawa_saved_conversation_v2";
 
-  function buildInstantReply(q) {
+  window.buildInstantReply = function(q) {
     const t = (q || "").trim();
     if (!t) return "تفضل أخي صادق، كيف أساعدك؟";
 
-    // Natural conversational responses without repetitive tags
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
       const greets = [
         "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟",
@@ -1067,7 +1074,6 @@ setInterval(guaranteeCurtain, 500);
       return "رتب لي أهم 3 أعمال عندك اليوم، وسأقسمها لك حسب الأولوية والوقت المناسب حتى تنجزها بدون إرهاق.";
     }
 
-    // If online, fetch real AI answer asynchronously and update the bubble smoothly
     if (navigator.onLine) {
       setTimeout(async () => {
         try {
@@ -1081,6 +1087,8 @@ setInterval(guaranteeCurtain, 500);
                 for (let i = bubbles.length - 1; i >= 0; i--) {
                   if (bubbles[i].innerText.includes("جاري جلب الإجابة")) {
                     bubbles[i].innerText = ans;
+                    chat.scrollTop = chat.scrollHeight;
+                    localStorage.setItem(STORAGE_KEY, chat.innerHTML);
                     break;
                   }
                 }
@@ -1093,17 +1101,8 @@ setInterval(guaranteeCurtain, 500);
     }
 
     return "تفضل، وضح لي أكثر عن طلبك بخصوص (" + t + ") حتى أعطيك الحل الجاهز من الذاكرة المحلية.";
-  }
+  };
 
-  // Save chat HTML continuously whenever messages exist
-  function saveChatState() {
-    const chat = document.getElementById("chat");
-    if (chat && chat.innerText.trim().length > 5 && !chat.innerText.includes((window.buildInstantReply ? window.buildInstantReply(typeof q!=="undefined"?q:"") : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI"))) {
-      localStorage.setItem(STORAGE_KEY, chat.innerHTML);
-    }
-  }
-
-  // Restore previous chat on click
   window.restorePreviousChat = function() {
     const saved = localStorage.getItem(STORAGE_KEY);
     const chat = document.getElementById("chat");
@@ -1116,8 +1115,7 @@ setInterval(guaranteeCurtain, 500);
     }
   };
 
-  // Inject "Return to previous conversation" card into suggestions (#chips) if history exists
-  function injectResumeCard() {
+  setInterval(() => {
     const saved = localStorage.getItem(STORAGE_KEY);
     const chips = document.getElementById("chips");
     if (saved && chips && !document.getElementById("resumeChatChip")) {
@@ -1129,30 +1127,31 @@ setInterval(guaranteeCurtain, 500);
       div.onclick = window.restorePreviousChat;
       chips.insertBefore(div, chips.firstChild);
     }
-  }
 
-  // Hook into send action & resolve any "جاري المعالجة" bubble instantaneously
-  setInterval(() => {
-    injectResumeCard();
     const chat = document.getElementById("chat");
-    if (!chat) return;
-    const divs = chat.querySelectorAll("div");
-    let lastUserText = "";
-    divs.forEach(d => {
-      const txt = (d.innerText || "").trim();
-      if (txt && !txt.includes("جاري المعالجة") && !txt.startsWith("⚡") && !txt.startsWith("✈️")) {
-        lastUserText = txt;
+    const hero = document.getElementById("hero");
+    if (chat && chat.children.length > 0) {
+      // Hide big logo area once chat starts so messages sit cleanly in upper/middle screen
+      if (hero) hero.style.display = "none";
+      chat.style.display = "flex";
+      const divs = chat.querySelectorAll("div");
+      let lastUserText = "";
+      divs.forEach(d => {
+        const txt = (d.innerText || "").trim();
+        if (txt && !txt.includes("جاري المعالجة") && !txt.includes("جاري جلب الإجابة")) {
+          lastUserText = txt;
+        }
+        if (txt.includes("جاري المعالجة الفورية")) {
+          d.style.whiteSpace = "pre-line";
+          d.innerText = window.buildInstantReply(lastUserText);
+          chat.scrollTop = chat.scrollHeight;
+        }
+      });
+      if (!chat.innerText.includes("جاري المعالجة") && !chat.innerText.includes("جاري جلب الإجابة")) {
+        localStorage.setItem(STORAGE_KEY, chat.innerHTML);
       }
-      if (txt.includes((window.buildInstantReply ? window.buildInstantReply(typeof q!=="undefined"?q:"") : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI"))) {
-        d.style.whiteSpace = "pre-line";
-        d.innerText = buildInstantReply(lastUserText);
-        saveChatState();
-      }
-    });
-    saveChatState();
+    }
   }, 50);
 })();
 </script>
-
-</body>
-</html>
+</body></html></html>
