@@ -1168,8 +1168,13 @@ setInterval(guaranteeCurtain, 500);
             }
           }
         }
-        if (!answerPart) {
-          const aiHost = "https://" + "text.pollinations.ai/";
+        if (!answerPart && window.NawaProGateway) {
+        const _q = (typeof query !== "undefined" ? query : (typeof text !== "undefined" ? text : ""));
+        const smart = await window.NawaProGateway.executeSmart(_q);
+        if (smart && smart.response && !smart.response.startsWith("[JUTSU-32 OFFLINE")) answerPart = smart.response;
+      }
+      if (!answerPart) {
+        const aiHost = "https://" + "text.pollinations.ai/";
           const sys = "أنت محرك الاستدلال في نواة Nawa AI. أجب بالعربية بدقة واختصار (جملتين فقط) بدون إعادة سؤال المستخدم، ثم في سطر جديد يبدأ بـ [سؤال]: اكتب سؤال متابعة قصير.";
           const res = await fetch(aiHost, {
             method: "POST",
