@@ -70,7 +70,7 @@
     const routeType = (mode === "TRANSLATE") ? "FAST_CHAT" : "DEEP_LOGIC";
     if (window.NawaProGateway) {
       const res = await window.NawaProGateway.executeSmart(prompts[mode], routeType);
-      out.innerText = `[المحرك: ${res.engine}]\n\n${res.response}`;
+      out.innerText = `${res.response}`;
     } else {
       out.innerText = "بوابة المحركات قيد التهيئة.";
     }
