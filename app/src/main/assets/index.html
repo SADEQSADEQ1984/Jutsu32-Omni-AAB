@@ -973,6 +973,16 @@ function openSharedRoom() {
 }
 // Inject button into curtain list
 setInterval(() => {
+  document.querySelectorAll("div, section, footer").forEach(el => {
+    if (el.closest(".curtain")) return;
+    const cs = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    if (cs.backgroundImage && cs.backgroundImage.includes("gradient") && r.bottom >= window.innerHeight - 140 && r.height < 220) {
+      el.style.setProperty("background-image", "none", "important");
+      el.style.setProperty("background", "transparent", "important");
+      if (!el.querySelector("input, textarea, button") && (el.innerText||"").trim() === "") el.remove();
+    }
+  });
   document.querySelectorAll("div").forEach(el => {
     const r = el.getBoundingClientRect();
     const cs = getComputedStyle(el);
@@ -1219,12 +1229,12 @@ setInterval(guaranteeCurtain, 500);
           }
         }
         if (!answerPart && window.NawaDialogueBrain) {
-        const _q = (typeof query !== "undefined" ? query : (typeof text !== "undefined" ? text : ""));
+        const _q = (typeof query !== "undefined" && query ? query : (typeof text !== "undefined" && text ? text : (document.querySelector(".dock input, .dock textarea")?.value || "")));
         const liveAns = await window.NawaDialogueBrain.askLiveDialogue(_q);
         if (liveAns) answerPart = liveAns;
       }
       if (!answerPart && window.NawaProGateway) {
-        const _q = (typeof query !== "undefined" ? query : (typeof text !== "undefined" ? text : ""));
+        const _q = (typeof query !== "undefined" && query ? query : (typeof text !== "undefined" && text ? text : (document.querySelector(".dock input, .dock textarea")?.value || "")));
         const smart = await window.NawaProGateway.executeSmart(_q);
         if (smart && smart.response && !smart.response.startsWith("[JUTSU-32 OFFLINE")) answerPart = smart.response;
       }

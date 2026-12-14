@@ -67,7 +67,7 @@ window.NawaDialogueBrain = {
       return pReply;
     }
 
-    const dynamicReply = `بخصوص (${userMsg.slice(0, 35)}): اذكر لي المعطيات أو الأرقام الأساسية التي لديك لأعطيك الحساب أو التحليل المباشر.`;
+    const dynamicReply = `أهلاً بك! حدد سؤالك أو الفكرة التي تريد مناقشتها بتفصيل أكثر وسأبدأ معك التحليل المباشر.`;
     this.addTurn("assistant", dynamicReply);
     return dynamicReply;
   }
