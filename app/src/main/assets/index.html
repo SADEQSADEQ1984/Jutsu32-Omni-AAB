@@ -188,6 +188,88 @@ window.addEventListener("load", function() {
 </head>
 <body>
 
+<!-- NAWA_SWORD_CRYSTAL_INTRO -->
+<style>
+  #nawaIntroOverlay {
+    position: fixed; inset: 0; z-index: 999999;
+    background: radial-gradient(circle at center, #0f172a 0%, #020617 100%);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    transition: opacity 0.45s ease-out; overflow: hidden;
+  }
+  .nawa-crystal {
+    width: 90px; height: 90px;
+    background: linear-gradient(135deg, #38bdf8 0%, #2563eb 50%, #e0f2fe 100%);
+    clip-path: polygon(50% 0%, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
+    box-shadow: 0 0 40px #38bdf8, inset 0 0 20px #ffffff;
+    animation: crystalPulse 0.6s ease-out forwards;
+  }
+  .nawa-slash {
+    position: absolute; width: 160%; height: 4px;
+    background: linear-gradient(90deg, transparent, #ffffff, #7dd3fc, #ffffff, transparent);
+    box-shadow: 0 0 25px #ffffff, 0 0 50px #38bdf8;
+    transform: rotate(-32deg) scaleX(0);
+    animation: meteorSlash 0.45s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+  }
+  .nawa-flash {
+    position: absolute; inset: 0; background: #ffffff; opacity: 0; pointer-events: none;
+    animation: whiteBurst 0.5s ease-out 0.42s forwards;
+  }
+  @keyframes crystalPulse { 0% { transform: scale(0.5); opacity: 0; } 100% { transform: scale(1.08); opacity: 1; } }
+  @keyframes meteorSlash { 0% { transform: rotate(-32deg) scaleX(0); opacity: 1; } 60% { transform: rotate(-32deg) scaleX(1.2); opacity: 1; } 100% { transform: rotate(-32deg) scaleX(1.4); opacity: 0; } }
+  @keyframes whiteBurst { 0% { opacity: 0.92; } 100% { opacity: 0; } }
+</style>
+
+<div id="nawaIntroOverlay" onclick="triggerSwordIntro()">
+  <div class="nawa-crystal" id="nawaCrystal"></div>
+  <div class="nawa-slash"></div>
+  <div class="nawa-flash"></div>
+  <div style="color:#bae6fd;font-size:13px;margin-top:18px;letter-spacing:1px;font-weight:bold;">NAWA AI • JUTSU-32</div>
+</div>
+
+<script>
+function playSwordCrystalSound() {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const now = ctx.currentTime;
+    // Metallic sword whoosh/slash
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(1400, now);
+    osc.frequency.exponentialRampToValueAtTime(180, now + 0.22);
+    gain.gain.setValueAtTime(0.25, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start(now); osc.stop(now + 0.25);
+
+    // Crystal shatter chime
+    [1760, 2349, 3136].forEach((freq, idx) => {
+      const cOsc = ctx.createOscillator();
+      const cGain = ctx.createGain();
+      cOsc.type = "sine";
+      cOsc.frequency.setValueAtTime(freq, now + 0.12 + idx * 0.03);
+      cGain.gain.setValueAtTime(0.18, now + 0.12);
+      cGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+      cOsc.connect(cGain); cGain.connect(ctx.destination);
+      cOsc.start(now + 0.12); cOsc.stop(now + 0.68);
+    });
+  } catch(e) {}
+}
+
+function triggerSwordIntro() {
+  const ov = document.getElementById("nawaIntroOverlay");
+  if (!ov || ov.dataset.done) return;
+  ov.dataset.done = "1";
+  playSwordCrystalSound();
+  setTimeout(() => {
+    ov.style.opacity = "0";
+    setTimeout(() => ov.remove(), 460);
+  }, 550);
+}
+window.addEventListener("load", () => setTimeout(triggerSwordIntro, 350));
+</script>
+
+
 <div class="edge-tab" onclick="toggleCurtain(true)"><span>◀</span><span style="width:2px;height:42px;width:3px;background:rgba(255,255,255,0.85);border-radius:2px"></span></div>
 <div id="mask" class="mask" onclick="toggleCurtain(false)"></div>
 <div id="curtain" class="curtain">
