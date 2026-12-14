@@ -559,7 +559,7 @@ async function go(){
     }
     const rec=NawaCore.modules.gov.addRecord(s.name,t,full);refreshUI();if((localStorage.getItem("nawa_v")||"on")==="on"){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(full);u.lang=isEn?"en-US":"ar-SA";window.speechSynthesis.speak(u);}
     d.innerHTML=`<div class="rbody">${full}</div><div style="margin-top:6px;font-size:10px;color:#1d4ed8">✅ مفحوص بدقة • 🛡️ ${rec.hash} • ${s.name}</div><div class="act-bar"><button class="abtn" onclick="likeRep(this)">👍 إعجاب</button><button class="abtn" onclick="dislikeRep(this)">👎 عدم إعجاب</button><button class="abtn" onclick="copyTxt(this)">📋 نسخ</button><button class="abtn" onclick="speakRep(this)">🔊 استماع</button><button class="abtn" onclick="shareRep(this)">📤 مشاركة</button><button class="abtn" onclick="pinAsAlarm(this)">⏰ تثبيت كموعد</button></div>`;
-  }catch(e){rb.textContent="⚠️ تحقق من اتصال الإنترنت أو مفتاح API في الخزنة (☰).";}
+  }catch(e){const offRep=NawaCore.offline.answer(t);const rec=NawaCore.modules.gov.addRecord(s.name,t,offRep);refreshUI();d.innerHTML=`<div class="rbody">${offRep}</div><div style="margin-top:6px;font-size:10px;color:#059669">📡 يعمل بدون إنترنت (الذاكرة المحلية) • 🛡️ ${rec.hash}</div><div class="act-bar"><button class="abtn" onclick="copyTxt(this)">📋 نسخ</button><button class="abtn" onclick="speakRep(this)">🔊 استماع</button></div>`;if((localStorage.getItem("nawa_v")||"on")==="on"){window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(offRep);u.lang="ar-SA";window.speechSynthesis.speak(u);}}
 }
 window.addEventListener("load",()=>{refreshUI();NawaCore.ota.sync(false);});
 </script>
