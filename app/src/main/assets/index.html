@@ -1383,17 +1383,9 @@ setInterval(() => {
 })();
 </script>
 <style id="j32-flex-lock">
-  .dock, footer, [class*="dock"] {
-    position: fixed !important; bottom: 0 !important; left: 0 !important; right: 0 !important;
-    background: #ffffff !important; background-image: none !important;
-    box-shadow: none !important; border-top: 1px solid #cbd5e1 !important; z-index: 50 !important;
-  }
-  main, #chat, .chat, #messages, .messages, .stage {
-    position: fixed !important; top: 54px !important; bottom: 66px !important; left: 0 !important; right: 0 !important;
-    overflow-y: auto !important; padding: 12px 14px !important; background: #f8fafc !important;
-    background-image: none !important; mask-image: none !important; -webkit-mask-image: none !important;
-  }
   .dock::before, .dock::after, main::after, #chat::after, .stage::after { display: none !important; content: none !important; }
+  .dock { background: #ffffff !important; box-shadow: none !important; border-top: 1px solid #cbd5e1 !important; }
+  #chat, .chat, #messages, .messages { padding-bottom: 90px !important; background: transparent !important; }
 </style>
 </body>
 </html>
