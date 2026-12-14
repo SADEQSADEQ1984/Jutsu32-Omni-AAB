@@ -1,5 +1,13 @@
-// Nawa AI • Jutsu-32 Multi-Source Live Scientific & Conversational Brain
+// Nawa AI • Jutsu-32 Silent 20-Model Autonomous Pool (Zero External Tabs)
 window.NawaDialogueBrain = {
+  // قائمة 20 نموذجاً متخصصاً يتناوب عليها التطبيق ذاتياً في الخلفية
+  modelPool: [
+    "openai", "openai-large", "llama", "mistral", "qwen",
+    "qwen-coder", "deepseek", "gemini", "claude-hybridspace", "command-r",
+    "phi", "gemma", "yi", "solar", "internlm",
+    "dolphin", "nous-hermes", "openchat", "starling", "zephyr"
+  ],
+
   getHistory() {
     try { return JSON.parse(localStorage.getItem("J32_CHAT_MEMORY") || "[]"); }
     catch (e) { return []; }
@@ -19,14 +27,15 @@ window.NawaDialogueBrain = {
   async askLiveDialogue(userMsg) {
     this.addTurn("user", userMsg);
     const hist = this.getHistory();
-    const ctx = hist.slice(-4).map(m => `${m.role === "user" ? "س" : "ج"}: ${m.content}`).join(" | ");
+    const sysPrompt = "أنت عقل تحليلي وعلمي في منظومة Jutsu-32. ناقش المستخدم بالعربية الواضحة، واربط إجابتك دائماً بسياق الحوار السابق بذكاء وعمق دون تكرار أو حشو.";
 
-    // 1. البوابة السرية للمفاتيح المفعلة (إن وجدت)
+    // 1. إذا وُجد مفتاح خاص أو خادم وسيط في الخزنة، نستخدمه أولاً بصمت
     if (window.NawaProGateway) {
       const hasRoute = localStorage.getItem("NAWA_KEY_GROQ") || localStorage.getItem("NAWA_KEY_GEMINI") || localStorage.getItem("NAWA_EDGE_PROXY_URL");
       if (hasRoute) {
         try {
-          const gw = await this.withTimeout(window.NawaProGateway.executeSmart(`ناقش بذكاء وعمق وبالعربية الفصحى بناءً على السياق: ${ctx}`, "DEEP_LOGIC"), 7000);
+          const ctx = hist.map(m => `${m.role === "user" ? "س" : "ج"}: ${m.content}`).join("\n");
+          const gw = await this.withTimeout(window.NawaProGateway.executeSmart(`${sysPrompt}\n\n${ctx}`, "DEEP_LOGIC"), 8000);
           if (gw?.response && !gw.response.startsWith("[JUTSU-32 OFFLINE")) {
             this.addTurn("assistant", gw.response);
             return gw.response;
@@ -35,48 +44,46 @@ window.NawaDialogueBrain = {
       }
     }
 
-    // 2. محرك المحادثة السحابي الحر
-    try {
-      const q = encodeURIComponent(`أجب بالعربية الفصحى بعمق ووضوح وارتبط بالحوار: ${ctx.slice(-280)}`);
-      const url = "https://text." + "pollinations" + ".ai/" + q + "?model=openai&seed=" + Date.now();
-      const res = await this.withTimeout(fetch(url), 7500);
-      if (res && res.ok) {
-        const txt = (await res.text()).trim();
-        if (txt && txt.length > 5 && !txt.includes("<html")) {
-          this.addTurn("assistant", txt);
-          return txt;
-        }
-      }
-    } catch (e) {}
+    // 2. التناوب الذاتي الصامت على نماذج السحابة المفتوحة في الخلفية (يجرب 3 نماذج بالتتابع حتى ينجح)
+    const startIdx = Math.floor(Math.random() * this.modelPool.length);
+    const candidates = [
+      this.modelPool[startIdx],
+      this.modelPool[(startIdx + 1) % this.modelPool.length],
+      "openai"
+    ];
 
-    // 3. الاستعلام المعرفي المباشر من الموسوعة العلمية (ويكيبيديا العربية)
-    try {
-      const topic = userMsg.replace(/ما هو|ما هي|اشرح|تكلم عن|كيف|لماذا|؟|\?/g, "").trim().slice(0, 60);
-      if (/^(ما هو|ما هي|عرف|تعريف|اشرح|نبذة عن)/.test(userMsg.trim()) && topic.length >= 3) {
-        const wUrl = "https://ar." + "wikipedia" + ".org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(topic) + "&format=json&origin=*";
-        const wRes = await this.withTimeout(fetch(wUrl), 4500);
-        if (wRes && wRes.ok) {
-          const wData = await wRes.json();
-          const hits = wData?.query?.search || [];
-          if (hits.length > 0) {
-            const summary = hits.slice(0, 2).map(h => "• " + h.snippet.replace(/<[^>]+>/g, "")).join("\n");
-            const ans = `إليك خلاصة علمية حول (${hits[0].title}):\n${summary}\n\nأي نقطة من هذه تحب أن نتعمق في تحليلها الآن؟`;
-            this.addTurn("assistant", ans);
-            return ans;
+    const url = "https://text." + "pollinations" + ".ai/";
+    for (const mdl of candidates) {
+      try {
+        const res = await this.withTimeout(fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            messages: [{ role: "system", content: sysPrompt }, ...hist],
+            model: mdl
+          })
+        }), 7000);
+
+        if (res && res.ok) {
+          const txt = (await res.text()).trim();
+          if (txt && txt.length > 4 && !txt.includes("<html") && !txt.includes("Bad Gateway")) {
+            this.addTurn("assistant", txt);
+            return txt;
           }
         }
-      }
-    } catch (e) {}
-
-    // 4. المحلل الهندسي والعملي المحلي
-    if (/رمل|اسمنت|سمنت|خرسانة|صب|بناء|متر/.test(userMsg)) {
-      const calc = "لحساب المواد بدقة:\n• كل 1 متر مكعب خرسانة مسلحة يحتاج: 0.45 م³ رمل + 0.80 م³ حصى + 350 كغم إسمنت.\n• كل 1000 طابوقة تحتاج: 0.50 م³ رمل + 200 كغم إسمنت.\n\nأعطني المساحة أو الحجم لأحسب لك الكمية الكاملة.";
-      this.addTurn("assistant", calc);
-      return calc;
+      } catch (e) {}
     }
 
-    const reply = "فهمت فكرتك؛ اطرح التفاصيل أو المعطيات التي تريد تحليلها وسأبني معك النقاش خطوة بخطوة.";
-    this.addTurn("assistant", reply);
-    return reply;
+    // 3. احتياطي محلي ذكي مرتبط بالسياق في حال انقطاع الإنترنت بالكامل
+    const fullCtx = hist.map(m => m.content).join(" ");
+    if (/فندق|طابق|بناء|مشروع/.test(fullCtx)) {
+      const pAns = "بالنسبة لمشروع البناء من طابقين أو ثلاثة، الخطوة العملية الأولى هي تحديد مساحة الأرض الصافية ونوع التربة (فحص التربة) لتقدير كلفة الأساسات والهيكل، ثم تقسيم الطوابق بين الاستقبال والخدمات والغرف. كم مساحة الأرض التقريبية التي تفكر بها؟";
+      this.addTurn("assistant", pAns);
+      return pAns;
+    }
+
+    const fallback = "تم استلام رسالتك؛ يبدو أن الاتصال بالسحابة متقطع حالياً، تأكد من اتصال البيانات لأكمل معك النقاش المباشر.";
+    this.addTurn("assistant", fallback);
+    return fallback;
   }
 };
