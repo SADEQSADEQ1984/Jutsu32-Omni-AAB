@@ -33,32 +33,10 @@
     </div>
   `;
   document.body.style.paddingTop = "48px";
-  document.body.style.paddingBottom = "108px";
+  document.body.style.paddingBottom = "72px";
   document.body.appendChild(topBar);
 
-  // 2. شريط الأيقونات السريعة الذكية فوق مربع الكتابة
-  const qBar = document.createElement("div");
-  qBar.className = "j32-quick-bar";
-  qBar.style.direction = "rtl";
-  const actions = [
-    { icon: "🌐", label: "ترجمة فورية", mode: "TRANSLATE" },
-    { icon: "🎯", label: "محاكاة قرار", mode: "DECISION_SIM" },
-    { icon: "📢", label: "صياغة إعلان", mode: "AD_STUDIO" },
-    { icon: "💼", label: "تحليل سيرة", mode: "JOB_MATCH" },
-    { icon: "🛡️", label: "ختم بصمة", mode: "CYBER_SEAL" }
-  ];
-  qBar.innerHTML = actions.map(a => `<button class="j32-qchip" data-mode="${a.mode}">${a.icon} ${a.label}</button>`).join("");
-  document.body.appendChild(qBar);
-
-  qBar.querySelectorAll(".j32-qchip").forEach(chip => {
-    chip.onclick = () => {
-      const m = chip.getAttribute("data-mode");
-      document.getElementById("dockToolsBtn")?.click();
-      const sel = document.getElementById("nawaToolMode");
-      if (sel) sel.value = m;
-    };
-  });
-
+  
   setTimeout(() => {
     document.querySelectorAll("button").forEach(b => {
       if (b.innerHTML === "⚙️") { b.style.display = "none"; document.getElementById("dockVaultBtn").onclick = () => b.click(); }
