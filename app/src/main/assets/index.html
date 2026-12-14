@@ -816,5 +816,15 @@ setInterval(() => {
 </script>
 <!-- NAWA_SHARED_ROOM_END -->
 
+
+<script id="nawa-force-curtain">
+setInterval(function() {
+  var cl = document.getElementById("clist");
+  if (cl && cl.children.length <= 1 && typeof rebuildCurtain === "function") {
+    rebuildCurtain();
+  }
+}, 400);
+</script>
+
 </body>
 </html>
