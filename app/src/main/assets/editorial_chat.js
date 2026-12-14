@@ -58,3 +58,25 @@
   setInterval(enforceEditorial, 400);
   enforceEditorial();
 })();
+
+// إزالة الظل والغلاف الضبابي الثابت فوق حقل الكتابة السفلي وجعله مرناً مع النص فقط
+(function() {
+  const fixDock = document.createElement("style");
+  fixDock.textContent = `
+    .dock, .dock::before, .dock::after, footer, footer::before, footer::after,
+    [class*="dock"], [class*="dock"]::before, [class*="input-bar"]::before {
+      background: #ffffff !important;
+      background-image: none !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      box-shadow: 0 -1px 6px rgba(15,23,42,0.06) !important;
+      height: auto !important;
+      min-height: 58px !important;
+    }
+    main, #chat, .chat, .messages, #messages {
+      bottom: 66px !important;
+      padding-bottom: 14px !important;
+    }
+  `;
+  document.head.appendChild(fixDock);
+})();
