@@ -66,7 +66,7 @@
   <div class="top-nav">
     <div class="nav-pills">
       <button class="menu-btn" id="drawerToggle">☰</button>
-      <span class="pill">🛡️ نشط</span>
+      <button class="pill" id="topProfileBtn" onclick="J32Extras.openProfile()">👤 حسابي</button>
       <button class="pill" id="ttsToggleBtn" title="القراءة السماعية للحوار">🔇 صامت</button>
     </div>
     <div class="nav-pills">
@@ -86,6 +86,7 @@
 </div>
 
 <div class="side-drawer" id="sideDrawer">
+  <div class="drawer-item" id="drawerProfileFixed" style="background:#dbeafe;color:#1d4ed8;" onclick="J32Extras.openProfile()">👤 الحساب الشخصي والباقة</div>
   <div class="drawer-item" onclick="openToolMode('TRANSLATE')">🌐 محرك الترجمة الاحترافية</div>
   <div class="drawer-item" onclick="openToolMode('DECISION_SIM')">🎯 محاكي القرارات والمخاطر</div>
   <div class="drawer-item" onclick="openToolMode('RESEARCH')">🔍 البحث والتحليل العميق</div>
