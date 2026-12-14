@@ -687,7 +687,7 @@ function detectLiveWidget(q){
 async function go(){
   const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;
   document.getElementById("hero").style.display="none";const c=document.getElementById("chat");c.innerHTML+=`<div class="mu">${t}</div>`;i.value="";detectLiveWidget(t);
-  const d=document.createElement("div");d.className="ma";d.innerHTML=(window.buildInstantReply ? window.buildInstantReply((document.getElementById("inp")?.value || window._lastUserQ || "")) : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI");c.appendChild(d);
+  const d=document.createElement("div");d.className="ma";d.innerHTML=(window.buildInstantReply ? window.buildInstantReply((window.getLatestUserText ? window.getLatestUserText() : "")) : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI");c.appendChild(d);
   const rb=d.querySelector(".rbody");
   const s=NawaCore.sectors.find(x=>x.id===NawaCore.state.sector)||NawaCore.sectors[0];
   const mObj=aiModes[curModeIdx];
@@ -1033,6 +1033,8 @@ setInterval(guaranteeCurtain, 500);
 
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
 
+
+
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
 <style>
   #chat {
@@ -1048,73 +1050,57 @@ setInterval(guaranteeCurtain, 500);
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_saved_conversation_v5";
+  const STORAGE_KEY = "nawa_saved_conversation_v6";
 
-  document.addEventListener("click", () => {
+  window.getLatestUserText = function() {
     const inp = document.getElementById("inp");
-    if (inp && inp.value.trim()) window._lastUserQ = inp.value.trim();
-  }, true);
-  document.addEventListener("keydown", e => {
-    if (e.key === "Enter") {
-      const inp = document.getElementById("inp");
-      if (inp && inp.value.trim()) window._lastUserQ = inp.value.trim();
+    if (inp && inp.value && inp.value.trim()) return inp.value.trim();
+    const uMsgs = document.querySelectorAll(".msg.u, .u");
+    if (uMsgs.length > 0) return uMsgs[uMsgs.length - 1].innerText.trim();
+    return window._lastUserQ || "";
+  };
+
+  document.addEventListener("input", e => {
+    if (e.target && e.target.id === "inp" && e.target.value.trim()) {
+      window._lastUserQ = e.target.value.trim();
     }
   }, true);
 
   window.buildInstantReply = function(rawQ) {
-    const t = (rawQ || window._lastUserQ || "").trim();
-    if (!t) return "تفضل أخي صادق، اطرح سؤالك أو فكرتك.";
+    const t = (rawQ || window.getLatestUserText() || "").trim();
+    window._lastUserQ = "";
+    if (!t) return "تفضل أخي صادق، اكتب ما يدور في بالك وسأساعدك فوراً.";
 
-    if (t.includes("اين كنا") || t.includes("أين كنا") || t.includes("وين وصلنا")) {
-      const prev = localStorage.getItem(STORAGE_KEY);
-      if (prev) {
-        setTimeout(() => window.restorePreviousChat(), 150);
-        return "كنا نطور تطبيق Nawa AI • Jutsu-32؛ استعدتُ لك آخر محادثة الآن.";
-      }
-      return "كنا نضبط سرعة الاستجابة والستارة الجانبية لنواة Nawa AI. من أين تحب أن نكمل؟";
+    // 1. Study & Difficult Lessons (Human-centric guidance + choices)
+    if (t.includes("دروس") || t.includes("قراي") || t.includes("اقرا") || t.includes("دراسة") || t.includes("امتحان") || t.includes("صعب")) {
+      return "ولا يهمك، تقدر تتجاوز صعوبة الدروس بتقسيمها لأجزاء صغيرة. اكتب اسم المادة أو ألصق الفقرة الصعبة، واختر كيف نبدأ:\n1️⃣ تبسيط الشرح بكلمات سهلة.\n2️⃣ تلخيص أهم النقاط للحفظ السريع.\n3️⃣ أسئلة اختبار قصيرة لتثبيت المعلومة.";
     }
-    if (t.includes("ماذا بك") || t.includes("شبيك") || t.includes("شكو ماكو")) {
-      return "كل شيء يعمل بكفاءة تامة أخي صادق! كنت أضبط مسارات الاتصال السحابي، والآن أنا جاهز لأي سؤال.";
-    }
-    if (/^(نعم|نعك|اي|إي|تمام|اوك|أوك|حسنا|ماشي|ع)$/.test(t)) {
-      return "تم التأكيد أخي صادق؛ اكتب تفاصيل سؤالك أو الموضوع الذي تريده وسأجلب لك المعلومة الدقيقة فوراً.";
-    }
+
+    // 2. Greetings & General Check-in
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
-      const r = ["أهلاً بك أخي صادق، تفضل بسؤالك.", "يا هلا، جاهز لأي استفسار أو مهمة.", "حياك الله، بشنو تحب نبدأ؟"];
-      return r[Math.floor(Math.random() * r.length)];
+      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n• إنجاز مهمة أو تنظيم وقت.\n• بحث ومعلومة سريعة.\n• استشارة في مشروع أو دراسة.";
     }
     if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
-      return "الحمد لله بأفضل حال وجاهز لخدمتك. أنت طمني عنك، شنو مشروعنا أو خطوتنا الجاية؟";
+      return "الحمد لله بأفضل حال وجاهز. أنت شلونك؟ شنو الموضوع اللي شاغل بالك حالياً حتى نرتبه سوا؟";
     }
 
+    // 3. Online Live AI with Human Correction & Choices Prompt
     if (navigator.onLine) {
       const bid = "ans_" + Date.now();
       setTimeout(async () => {
         let finalAnswer = "";
         try {
-          const isFact = /^(ما هو|من هو|ما هي|تعريف|تاريخ|معلومات عن|حدثني عن)/.test(t);
-          if (isFact) {
-            const topic = t.replace(/^(ما هو|من هو|ما هي|تعريف|معلومات عن|حدثني عن)[ ]+/g, "").replace(/[؟?]/g, "").trim();
-            const wRes = await fetch("https://wikipedia.org" + encodeURIComponent(topic) + "&utf8=&format=json&origin=*");
-            if (wRes.ok) {
-              const wData = await wRes.json();
-              if (wData.query && wData.query.search && wData.query.search.length > 0) {
-                finalAnswer = wData.query.search[0].snippet.replace(/<[^>]*>/g, "") + ".";
-              }
-            }
-          }
-          if (!finalAnswer) {
-            const prompt = "أجب باللغة العربية باختصار شديد (جملتين فقط)، بدقة ومصداقية بدون مبالغة: " + t;
-            const aiRes = await fetch("https://pollinations.ai" + encodeURIComponent(prompt));
-            if (aiRes.ok) {
-              finalAnswer = (await aiRes.text()).trim();
-            }
+          const sysPrompt = "أنت مساعد ذكي عملي تتعامل مع كلام البشر العفوي والعشوائي. أجب باللغة العربية باختصار ووضوح، وإذا كان كلام المستخدم غير مكتمل أو فيه خطأ صحح له المسار بلطف ثم قدم له 3 خيارات قصيرة وواضحة للخطوة التالية. كلام المستخدم: " + t;
+          const aiRes = await fetch("https://pollinations.ai" + encodeURIComponent(sysPrompt));
+          if (aiRes.ok) {
+            finalAnswer = (await aiRes.text()).trim();
           }
         } catch (e) {}
 
         const el = document.getElementById(bid);
         if (el) {
-          el.textContent = finalAnswer || "تم تسجيل سؤالك (" + t + ")؛ أعد المحاولة بعد لحظة أو وضح سؤالك أكثر.";
+          el.style.whiteSpace = "pre-line";
+          el.textContent = finalAnswer || ("فهمت قصدك بخصوص: (" + t + "). حتى أخدمك بأدق شكل، اختر واحداً من هذه المسارات:\n1️⃣ شرح وتوضيح الفكرة.\n2️⃣ خطوات عملية للتنفيذ.\n3️⃣ تصحيح وتدقيق المعلومات.");
           const chat = document.getElementById("chat");
           if (chat) {
             chat.scrollTop = chat.scrollHeight;
@@ -1122,10 +1108,11 @@ setInterval(guaranteeCurtain, 500);
           }
         }
       }, 5);
-      return `<span id="${bid}">⚡ جاري جلب الإجابة...</span>`;
+
+      return `<span id="${bid}">⚡ جاري تحليل كلامك وتجهيز الخيارات...</span>`;
     }
 
-    return "✈️ [وضع الطيران]: تم حفظ رسالتك (" + t + ") في الذاكرة المحلية.";
+    return "✈️ [وضع الطيران]: سجلت كلامك (" + t + "). اختر مسار العمل:\n1️⃣ حفظ كمهمة.\n2️⃣ تنظيم وتلخيص محلي.";
   };
 
   window.restorePreviousChat = function() {
