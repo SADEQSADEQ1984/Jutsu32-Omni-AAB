@@ -810,7 +810,7 @@ setInterval(() => {
     b.className = "citem";
     b.innerHTML = `<span style="font-size:22px">👥</span><span>غرفة عمل مشتركة</span>`;
     b.onclick = openSharedRoom;
-    cl.insertBefore(b, cl.firstChild);
+    // moved to chat bar
   }
 }, 800);
 </script>
@@ -824,6 +824,66 @@ setInterval(function() {
     rebuildCurtain();
   }
 }, 400);
+</script>
+
+
+<script id="nawa-curtain-guarantee">
+window.NAWA_FALLBACK_SECTORS = [
+    {id:"lib", name:"📚 المكتبة العامة والكتب", chips:[
+      {t:"📖 تلخيص أي كتاب كامل في نقاط مركزة", q:"لخص لي أهم الأفكار والدروس المستفادة من كتاب:"},
+      {t:"🔍 ترشيح أفضل الكتب في مجالي", q:"رشح لي أفضل 5 كتب عالمية وعربية في مجالي مع نبذة عن كل كتاب"},
+      {t:"🌐 فتح المكتبة الرقمية للكتب المجانية", url:"https://hindawi.org"}
+    ];
+function guaranteeCurtain() {
+  const cl = document.getElementById("clist");
+  if (!cl) return;
+  const secs = (typeof NawaCore !== "undefined" && NawaCore.sectors) ? NawaCore.sectors : (window.NAWA_FALLBACK_SECTORS || []);
+  if (cl.children.length < 3 && secs.length > 0) {
+    cl.innerHTML = "";
+    const tools = [
+      { icon: "🧭", title: "الملاحة والـ GPS الصوتي", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("gpsBox"); } },
+      { icon: "🔔", title: "منبه المواعيد والمهام", fn: () => { if(typeof toggleCurtain==="function") toggleCurtain(false); if(typeof openPanel==="function") openPanel("alarmBox"); } }
+    ];
+    tools.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "citem";
+      b.innerHTML = `<span style="font-size:22px">${t.icon}</span><span>${t.title}</span>`;
+      b.onclick = t.fn;
+      cl.appendChild(b);
+    });
+    secs.forEach((s, i) => {
+      const b = document.createElement("button");
+      b.className = "citem" + (i === 0 ? " act" : "");
+      const pts = s.name.split(" ");
+      b.innerHTML = `<span style="font-size:22px">${pts[0]}</span><span>${pts.slice(1).join(" ")}</span>`;
+      b.onclick = () => {
+        document.querySelectorAll(".citem").forEach(x => x.classList.remove("act"));
+        b.classList.add("act");
+        if (typeof NawaCore !== "undefined") NawaCore.state.sector = s.id;
+        if (document.getElementById("hero")) document.getElementById("hero").style.display = "block";
+        if (document.getElementById("htitle")) document.getElementById("htitle").textContent = s.name;
+        if (document.getElementById("chips")) {
+          document.getElementById("chips").innerHTML = (s.chips || []).map(x => x.url ? `<div class="chip" onclick="openPip('${x.url}','${x.t}')"><span>${x.t}</span><span>↗</span></div>` : `<div class="chip" onclick="qAsk('${x.q}')"><span>${x.t}</span><span>↖</span></div>`).join("");
+        }
+        if (typeof toggleCurtain === "function") toggleCurtain(false);
+      };
+      cl.appendChild(b);
+    });
+  }
+  // Add live invite button inside chat input bar
+  const inp = document.getElementById("inp");
+  if (inp && inp.parentElement && !document.getElementById("chatInviteBtn")) {
+    const ib = document.createElement("button");
+    ib.id = "chatInviteBtn";
+    ib.type = "button";
+    ib.title = "دعوة صديق للمحادثة";
+    ib.innerHTML = "👥+";
+    ib.style.cssText = "border:none;background:#eff6ff;color:#1d4ed8;border-radius:10px;padding:6px 9px;font-size:14px;font-weight:bold;cursor:pointer;margin-left:4px;";
+    ib.onclick = () => { if(typeof openSharedRoom === "function") openSharedRoom(); };
+    inp.parentElement.insertBefore(ib, inp);
+  }
+}
+setInterval(guaranteeCurtain, 500);
 </script>
 
 </body>
