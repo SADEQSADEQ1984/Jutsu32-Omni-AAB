@@ -8,10 +8,14 @@ import android.os.Bundle;
 import android.view.WindowManager;
 import android.webkit.*;
 import android.Manifest;
+import java.io.File;
+import com.google.mediapipe.tasks.genai.llminference.LlmInference;
 
 public class MainActivity extends Activity {
     private ValueCallback<Uri[]> fileCallback;
     private static boolean shieldLoaded = false;
+    private LlmInference localLlm = null;
+    private boolean llmReady = false;
 
     static {
         try {
@@ -22,7 +26,26 @@ public class MainActivity extends Activity {
         }
     }
 
-    public static class JutsuSecurityBridge {
+    private void initSovereignLocalModel() {
+        new Thread(() -> {
+            try {
+                File modelFile = new File(getFilesDir(), "nawa_sovereign_model.bin");
+                if (modelFile.exists() && modelFile.length() > 1024) {
+                    LlmInference.LlmInferenceOptions options = LlmInference.LlmInferenceOptions.builder()
+                        .setModelPath(modelFile.getAbsolutePath())
+                        .setMaxTokens(512)
+                        .setTemperature(0.4f)
+                        .build();
+                    localLlm = LlmInference.createFromOptions(this, options);
+                    llmReady = true;
+                }
+            } catch (Throwable t) {
+                llmReady = false;
+            }
+        }).start();
+    }
+
+    public class JutsuSecurityBridge {
         @JavascriptInterface
         public boolean isShieldActive() {
             return shieldLoaded;
@@ -32,12 +55,33 @@ public class MainActivity extends Activity {
         public String getKernelSignature() {
             return shieldLoaded ? "JUTSU32_PQC_MLKEM_SHIELD_ACTIVE" : "SHIELD_FALLBACK";
         }
+
+        @JavascriptInterface
+        public boolean isLocalModelLoaded() {
+            return llmReady && localLlm != null;
+        }
+
+        @JavascriptInterface
+        public String getModelStoragePath() {
+            return new File(getFilesDir(), "nawa_sovereign_model.bin").getAbsolutePath();
+        }
+
+        @JavascriptInterface
+        public String inferLocal(String prompt) {
+            if (!llmReady || localLlm == null) {
+                return "";
+            }
+            try {
+                return localLlm.generateResponse(prompt);
+            } catch (Throwable t) {
+                return "";
+            }
+        }
     }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        // Prevent screen capture/recording of sensitive user data by malicious apps
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         getWindow().setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE);
 
@@ -48,6 +92,8 @@ public class MainActivity extends Activity {
                 Manifest.permission.ACCESS_COARSE_LOCATION
             }, 101);
         }
+
+        initSovereignLocalModel();
 
         WebView wv = new WebView(this);
         WebSettings s = wv.getSettings();
