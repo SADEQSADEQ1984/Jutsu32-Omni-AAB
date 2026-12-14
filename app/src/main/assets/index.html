@@ -258,6 +258,16 @@ window.addEventListener("load", function() {
   }
 </style>
 
+<style id="j32-anti-cut">
+  .dock, .dock::before, .dock::after, footer, footer::before, footer::after {
+    box-shadow: none !important;
+    background-image: none !important;
+  }
+  .dock::before, .dock::after { display: none !important; }
+  main, #chat, .chat, #messages, .messages {
+    padding-bottom: 115px !important;
+  }
+</style>
 </head>
 <body>
 
