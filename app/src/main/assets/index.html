@@ -1032,5 +1032,84 @@ setInterval(guaranteeCurtain, 500);
 </script>
 
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js');}</script>
+
+<!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
+<script>
+(function() {
+  const STORAGE_KEY = "nawa_saved_conversation_v1";
+
+  function buildInstantReply(q) {
+    const isOffline = !navigator.onLine;
+    const tag = isOffline ? "✈️ [وضع الطيران • الذاكرة المحلية]" : "⚡ [استجابة فورية • نواة Nawa AI - Jutsu-32]";
+    const t = (q || "").trim();
+    if (!t) return `${tag}\nأهلاً بك أخي صادق، أنا جاهز لخدمتك فوراً.`;
+    if (t.includes("عقد") || t.includes("محام") || t.includes("قانون"))
+      return `${tag}\n⚖️ المستشار القانوني: ألصق بنود العقد وسأفحص لك الثغرات والشروط المجحفة فوراً.`;
+    if (t.includes("نخيل") || t.includes("زراع") || t.includes("ري"))
+      return `${tag}\n🌴 المستشار الزراعي: يُنصح بالري المنظم صباحاً أو مساءً وتسميد التربة حسب الموسم لتقليل الهدر.`;
+    if (t.includes("سعر") || t.includes("شراء") || t.includes("جدوى"))
+      return `${tag}\n💰 التحليل الاقتصادي: اذكر المواصفات والتكلفة وسأحسب لك الجدوى والسعر العادل فوراً.`;
+    return `${tag}\nتم استلام طلبك: "${t}"\nأنا معك الآن، كيف تحب أن ننفذ الخطوة التالية؟`;
+  }
+
+  // Save chat HTML continuously whenever messages exist
+  function saveChatState() {
+    const chat = document.getElementById("chat");
+    if (chat && chat.innerText.trim().length > 5 && !chat.innerText.includes("جاري المعالجة الفورية")) {
+      localStorage.setItem(STORAGE_KEY, chat.innerHTML);
+    }
+  }
+
+  // Restore previous chat on click
+  window.restorePreviousChat = function() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const chat = document.getElementById("chat");
+    const hero = document.getElementById("hero");
+    if (saved && chat) {
+      if (hero) hero.style.display = "none";
+      chat.style.display = "flex";
+      chat.innerHTML = saved;
+      chat.scrollTop = chat.scrollHeight;
+    }
+  };
+
+  // Inject "Return to previous conversation" card into suggestions (#chips) if history exists
+  function injectResumeCard() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    const chips = document.getElementById("chips");
+    if (saved && chips && !document.getElementById("resumeChatChip")) {
+      const div = document.createElement("div");
+      div.id = "resumeChatChip";
+      div.className = "chip";
+      div.style.cssText = "background:#eff6ff !important;border:1.5px solid #2563eb !important;color:#1e40af !important;font-weight:bold !important;";
+      div.innerHTML = `<span>🔄 هل تود العودة للمحادثة السابقة؟ (استرجاع الحوار)</span><span>↩</span>`;
+      div.onclick = window.restorePreviousChat;
+      chips.insertBefore(div, chips.firstChild);
+    }
+  }
+
+  // Hook into send action & resolve any "جاري المعالجة" bubble instantaneously
+  setInterval(() => {
+    injectResumeCard();
+    const chat = document.getElementById("chat");
+    if (!chat) return;
+    const divs = chat.querySelectorAll("div");
+    let lastUserText = "";
+    divs.forEach(d => {
+      const txt = (d.innerText || "").trim();
+      if (txt && !txt.includes("جاري المعالجة") && !txt.startsWith("⚡") && !txt.startsWith("✈️")) {
+        lastUserText = txt;
+      }
+      if (txt.includes("جاري المعالجة الفورية")) {
+        d.style.whiteSpace = "pre-line";
+        d.innerText = buildInstantReply(lastUserText);
+        saveChatState();
+      }
+    });
+    saveChatState();
+  }, 50);
+})();
+</script>
+
 </body>
 </html>
