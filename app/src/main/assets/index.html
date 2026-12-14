@@ -687,7 +687,7 @@ function detectLiveWidget(q){
 async function go(){
   const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;
   document.getElementById("hero").style.display="none";const c=document.getElementById("chat");c.innerHTML+=`<div class="mu">${t}</div>`;i.value="";detectLiveWidget(t);
-  const d=document.createElement("div");d.className="ma";d.innerHTML='<div class="rbody">⚡ جاري المعالجة الفورية...</div>';c.appendChild(d);
+  const d=document.createElement("div");d.className="ma";d.innerHTML=(window.buildInstantReply ? window.buildInstantReply(typeof q!=="undefined"?q:"") : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI");c.appendChild(d);
   const rb=d.querySelector(".rbody");
   const s=NawaCore.sectors.find(x=>x.id===NawaCore.state.sector)||NawaCore.sectors[0];
   const mObj=aiModes[curModeIdx];
@@ -1055,7 +1055,7 @@ setInterval(guaranteeCurtain, 500);
   // Save chat HTML continuously whenever messages exist
   function saveChatState() {
     const chat = document.getElementById("chat");
-    if (chat && chat.innerText.trim().length > 5 && !chat.innerText.includes("جاري المعالجة الفورية")) {
+    if (chat && chat.innerText.trim().length > 5 && !chat.innerText.includes((window.buildInstantReply ? window.buildInstantReply(typeof q!=="undefined"?q:"") : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI"))) {
       localStorage.setItem(STORAGE_KEY, chat.innerHTML);
     }
   }
@@ -1100,7 +1100,7 @@ setInterval(guaranteeCurtain, 500);
       if (txt && !txt.includes("جاري المعالجة") && !txt.startsWith("⚡") && !txt.startsWith("✈️")) {
         lastUserText = txt;
       }
-      if (txt.includes("جاري المعالجة الفورية")) {
+      if (txt.includes((window.buildInstantReply ? window.buildInstantReply(typeof q!=="undefined"?q:"") : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI"))) {
         d.style.whiteSpace = "pre-line";
         d.innerText = buildInstantReply(lastUserText);
         saveChatState();
