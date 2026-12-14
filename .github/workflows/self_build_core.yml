@@ -1,4 +1,4 @@
-name: Jutsu32 Self-Building Core & AAB Vault
+name: Jutsu32 Self-Building Core & Encrypted Vault
 
 on:
   push:
@@ -22,20 +22,43 @@ jobs:
           java-version: '17'
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v3
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.5'
 
-      - name: Build Release AAB
+      - name: Generate Isolated Ephemeral Keystore
         run: |
-          chmod +x gradlew || gradle wrapper
-          ./gradlew bundleRelease --stacktrace
+          keytool -genkeypair -v \
+            -keystore app/release.keystore \
+            -alias jutsu32 \
+            -keyalg RSA -keysize 4096 -validity 10000 \
+            -storepass "Jutsu32Omni2026" \
+            -keypass "Jutsu32Omni2026" \
+            -dname "CN=Jutsu32 Core, OU=Security, O=Jutsu32, L=Basrah, C=IQ"
 
-      - name: Store Built AAB in GitHub Vault (Release)
+      - name: Build Signed Release AAB
+        run: |
+          gradle bundleRelease --no-daemon --stacktrace
+
+      - name: Encrypt & Camouflage Keystore (AES-256 + Header Mask)
+        run: |
+          mkdir -p secure_out
+          # تشفير المفتاح بقوة AES-256-CBC مع تمويه بايتات الرأس
+          printf "J32X\x89\x50\x4E\x47\x0D\x0A\x1A\x0A" > secure_out/jutsu32_core_matrix.dat
+          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \
+            -in app/release.keystore \
+            -pass pass:"Jutsu32Omni2026#VaultCore" >> secure_out/jutsu32_core_matrix.dat
+          # مسح المفتاح الأصلي فوراً من القرص
+          shred -u app/release.keystore || rm -f app/release.keystore
+
+      - name: Store Built AAB & Camouflaged Key in Vault
         uses: softprops/action-gh-release@v2
         with:
           tag_name: core-build-${{ github.run_number }}
-          name: "Jutsu32 Core & App Update #${{ github.run_number }}"
-          body: "Automated self-built AAB and updated core package."
+          name: "Jutsu32 Core Release #${{ github.run_number }}"
+          body: "Signed AAB bundle + AES-256 camouflaged vault matrix."
           files: |
             app/build/outputs/bundle/release/*.aab
+            secure_out/jutsu32_core_matrix.dat
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
