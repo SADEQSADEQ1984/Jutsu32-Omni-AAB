@@ -185,6 +185,50 @@ window.addEventListener("load", function() {
 });
 </script>
 
+
+<style id="nawa-modern-editorial-ui">
+  /* 1. Put chat text ABOVE the rotating sphere */
+  #chat {
+    position: relative !important;
+    z-index: 20 !important;
+    max-height: 66vh !important;
+    overflow-y: auto !important;
+    padding: 12px 14px 30px 14px !important;
+    background: transparent !important;
+  }
+  canvas, svg {
+    position: relative !important;
+    z-index: 1 !important;
+  }
+  /* 2. Modern AI Typography & Clear Visual Separation (No cramped chat bubbles) */
+  #chat > div:not(.nawa-followup-pill) {
+    font-size: 15.5px !important;
+    font-weight: 500 !important;
+    line-height: 1.75 !important;
+    border-radius: 12px !important;
+    padding: 12px 14px !important;
+    margin-bottom: 10px !important;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05) !important;
+  }
+  /* User prompt distinct header look */
+  #chat > div.u, #chat > div.msg.u {
+    background: #1e293b !important;
+    color: #f8fafc !important;
+    border-right: 4px solid #38bdf8 !important;
+    font-weight: 600 !important;
+  }
+  /* AI response full-width clean editorial card */
+  #chat > div.b, #chat > div.msg.b {
+    background: rgba(255, 255, 255, 0.94) !important;
+    backdrop-filter: blur(6px) !important;
+    color: #0f172a !important;
+    border: 1px solid #e2e8f0 !important;
+    border-top: 3px solid #2563eb !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+</style>
+
 </head>
 <body>
 
@@ -1087,7 +1131,7 @@ setInterval(guaranteeCurtain, 500);
     window._chatHistory.push({ role: "user", content: t });
     if (window._chatHistory.length > 6) window._chatHistory.shift();
 
-    if (!navigator.onLine || /^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t) || t.includes("كيف حال") || t.includes("شلونك") || t.includes("نفس السؤال")) {
+    if (!navigator.onLine || /^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t) || t.includes("كيف حال") || t.includes("شلونك") || t.includes("نفس السؤال") || t.includes("اخفف") || t.includes("شويه شويه") || t.includes("مو هذا")) {
       const shieldTag = (window.JutsuShield && window.JutsuShield.isShieldActive()) ? "🛡️ القوة المحلية (حصن Jutsu-32 نشط)" : "🛡️ القوة المحلية السيادية";
       let localMsg = "أهلاً بك أخي صادق، نورت. الدوار الثلاثي يعمل بكامل طاقته.";
       let sideQ = "بشنو تحب نبدأ نقاشنا اليوم؟";
