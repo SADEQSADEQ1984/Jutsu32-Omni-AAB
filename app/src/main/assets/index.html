@@ -139,7 +139,7 @@ body{background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 55%,#e2e8f0 100%);colo
     <div class="badge" id="pts" onclick="openPanel('infoBox')" style="white-space:nowrap;cursor:pointer" title="معلومات الخصوصية والنقاط">0 نقطة ℹ️</div><button class="ibtn" id="modeBtn" onclick="cycleMode()" title="وضع الاستجابة" style="width:auto;padding:0 10px;border-radius:14px;font-size:11px;font-weight:800;color:#1d4ed8">🤖 تلقائي</button>
     <button class="ibtn" onclick="openPanel('alarmBox')" title="المواعيد والتنبيهات" style="position:relative">🔔<span id="alCount" style="display:none;position:absolute;top:-3px;right:-3px;background:#dc2626;color:#fff;font-size:9px;width:15px;height:15px;border-radius:50%;align-items:center;justify-content:center;font-weight:bold">0</span></button><button class="ibtn" onclick="newChat()" title="محادثة جديدة">✨</button>
     <button class="ibtn" onclick="snapScreen()" title="لقطة شاشة">📸</button>
-    <button class="ibtn" id="langBtn" onclick="toggleLang()" style="font-size:11px;font-weight:800">EN</button>
+    <button class="ibtn" id="muteBtn" onclick="toggleMute()" title="كتم/تشغيل الصوت" style="font-size:15px">🔊</button><button class="ibtn" id="langBtn" onclick="toggleLang()" style="font-size:11px;font-weight:800">EN</button>
   </div>
 </div>
 
@@ -423,9 +423,21 @@ function openPip(url,title){
 }
 function minToAudio(){document.getElementById("pipBox").style.display="none";document.getElementById("bgAudio").style.display="flex";}
 function closePip(){document.getElementById("pipFrame").src="";document.getElementById("pipBox").style.display="none";document.getElementById("bgAudio").style.display="none";}
+
+let isMuted = (localStorage.getItem("nawa_v") === "off");
+function toggleMute(){
+  isMuted = !isMuted;
+  localStorage.setItem("nawa_v", isMuted ? "off" : "on");
+  document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
+  if(isMuted) window.speechSynthesis.cancel();
+}
+window.addEventListener("load", ()=>{
+  document.getElementById("muteBtn").textContent = isMuted ? "🔇" : "🔊";
+});
+
 function toggleLang(){isEn=!isEn;document.documentElement.dir=isEn?"ltr":"rtl";document.getElementById("langBtn").textContent=isEn?"عربي":"EN";}
 function pickF(el,t){if(!el.files[0])return;NawaCore.vault.addMedia(t,el.files[0].name);document.getElementById("plusMenu").style.display="none";document.getElementById("inp").value+=` [${t}: ${el.files[0].name}] `;}
-function startV(){document.getElementById("micBtn").style.display="none";document.getElementById("stopBtn").style.display="inline-flex";const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){recog=new SR();recog.lang=isEn?"en-US":"ar-IQ";recog.onresult=e=>{document.getElementById("inp").value+=e.results[0][0].transcript+" ";};recog.onend=()=>stopV();recog.start();}}
+function startV(){document.getElementById("micBtn").style.display="none";document.getElementById("stopBtn").style.display="inline-flex";const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(SR){recog=new SR();recog.lang=isEn?"en-US":"ar-IQ";let spoken=false;recog.onresult=e=>{spoken=true;document.getElementById("inp").value+=e.results[0][0].transcript+" ";};recog.onend=()=>{stopV();if(spoken&&document.getElementById("inp").value.trim())go();};recog.start();}}
 function stopV(){if(recog)try{recog.stop();}catch(e){}document.getElementById("stopBtn").style.display="none";document.getElementById("micBtn").style.display="inline-flex";}
 function saveUser(){NawaCore.vault.saveProfile(document.getElementById("uName").value,document.getElementById("uEmail").value);refreshUI();openPanel("profBox");}
 function addNote(){NawaCore.vault.addNote(document.getElementById("noteInp").value);document.getElementById("noteInp").value="";refreshUI();}
