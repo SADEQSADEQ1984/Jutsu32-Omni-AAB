@@ -36,7 +36,7 @@
     </div>
   `;
 
-  document.body.appendChild(btn);
+  btn.style.display="none";document.body.appendChild(btn);
   document.body.appendChild(modal);
 
   btn.onclick = () => {

@@ -39,7 +39,7 @@
     </div>
   `;
 
-  document.body.appendChild(fab);
+  fab.style.display="none";document.body.appendChild(fab);
   document.body.appendChild(panel);
 
   fab.onclick = () => panel.style.display = "block";
