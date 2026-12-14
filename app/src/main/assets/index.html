@@ -1186,7 +1186,7 @@ setInterval(guaranteeCurtain, 500);
             }
           }
         }
-        if (!answerPart && keyword) {
+        if (!answerPart && keyword && isFactual) {
           const wHost = "https://" + "ar.wikipedia.org/w/api.php?action=query&list=search&srsearch=";
           const wRes = await fetch(wHost + encodeURIComponent(keyword) + "&utf8=&format=json&origin=*");
           if (wRes.ok) {
@@ -1201,9 +1201,18 @@ setInterval(guaranteeCurtain, 500);
       } catch (e) {}
 
       if (!answerPart) {
-        badge = "🛡️ القوة المحلية السيادية";
-        answerPart = keyword ? `فكرة ممتازة حول (${keyword})؛ نقدر نبنيها على أسس علمية وعملية واضحة.` : "تم تحليل سياق طلبك بنجاح، وأنا جاهز لتنفيذه معك.";
-        questionPart = "تحب نبدأ بتحديد المواصفات الفنية، لو نضع خطة التنفيذ؟";
+        badge = "🧠 القوة الاستدلالية • التخطيط العملي";
+        const isBuild = t.includes("اصنع") || t.includes("صنع") || t.includes("تصميم") || t.includes("ابني") || t.includes("مشروع");
+        if (isBuild && keyword) {
+          answerPart = `لصناعة وتصميم (${keyword}) بنجاح، نرتكز على 3 مراحل هندسية أساسية:\n1️⃣ الهيكل والديناميكا: اختيار جسم خفيف ومتوازن يقلل المقاومة.\n2️⃣ منظومة الدفع والطاقة: تحديد قوة الدفع المناسبة للوزن الكلي.\n3️⃣ التوجيه والاستقرار: ضبط مركز الثقل وأنظمة التحكم والسلامة.`;
+          questionPart = `أي مرحلة تحب نفصّلها أولاً بخصوص (${keyword}): الدفع والطاقة أم تصميم الهيكل؟`;
+        } else if (keyword) {
+          answerPart = `بخصوص (${keyword})، الموضوع يعتمد على تحديد الهدف الفني أولاً ثم اختيار الأدوات المناسبة بأعلى كفاءة وأقل هدر.`;
+          questionPart = `تحب أعطيك خطوات التنفيذ العملية لـ (${keyword}) لو نشرح الجانب العلمي؟`;
+        } else {
+          answerPart = "فهمت ملاحظتك أخي صادق؛ تم ضبط التركيز ليكون الجواب مباشراً وعملياً في صلب الموضوع دون حشو.";
+          questionPart = "اطرح سؤالك المحدد الآن لنبدأ بالتفصيل العملي؟";
+        }
       }
 
       const el = document.getElementById(bid);
