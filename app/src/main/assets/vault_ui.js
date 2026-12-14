@@ -4,9 +4,9 @@
   btn.innerHTML = "⚙️";
   btn.title = "إعدادات الخوادم والنواة";
   Object.assign(btn.style, {
-    position: "fixed", top: "12px", left: "12px", zIndex: "9999",
-    width: "38px", height: "38px", borderRadius: "50%", border: "1px solid #00f0ff",
-    background: "rgba(10,15,28,0.85)", color: "#00f0ff", fontSize: "18px", cursor: "pointer"
+    position: "fixed", top: "14px", left: "12px", zIndex: "9999",
+    width: "32px", height: "32px", borderRadius: "50%", border: "1px solid #00f0ff",
+    background: "rgba(10,15,28,0.85)", color: "#00f0ff", fontSize: "14px", cursor: "pointer"
   });
 
   const modal = document.createElement("div");

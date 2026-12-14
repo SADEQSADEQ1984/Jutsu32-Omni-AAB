@@ -6,9 +6,9 @@
   fab.innerHTML = "⚡";
   fab.title = "محركات وأدوات النواة المتخصصة";
   Object.assign(fab.style, {
-    position: "fixed", top: "12px", left: "58px", zIndex: "9999",
-    width: "38px", height: "38px", borderRadius: "50%", border: "1px solid #34d399",
-    background: "rgba(10,15,28,0.85)", color: "#34d399", fontSize: "18px", cursor: "pointer"
+    position: "fixed", top: "14px", left: "50px", zIndex: "9999",
+    width: "32px", height: "32px", borderRadius: "50%", border: "1px solid #34d399",
+    background: "rgba(10,15,28,0.85)", color: "#34d399", fontSize: "14px", cursor: "pointer"
   });
 
   const panel = document.createElement("div");
