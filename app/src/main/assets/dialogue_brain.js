@@ -1,4 +1,4 @@
-// Nawa AI • Jutsu-32 Live Contextual & Engineering Dialogue Engine
+// Nawa AI • Jutsu-32 Multi-Source Live Scientific & Conversational Brain
 window.NawaDialogueBrain = {
   getHistory() {
     try { return JSON.parse(localStorage.getItem("J32_CHAT_MEMORY") || "[]"); }
@@ -9,7 +9,7 @@ window.NawaDialogueBrain = {
     if (!text || text.trim().length < 2) return;
     const h = this.getHistory();
     h.push({ role, content: text.trim() });
-    localStorage.setItem("J32_CHAT_MEMORY", JSON.stringify(h.slice(-8)));
+    localStorage.setItem("J32_CHAT_MEMORY", JSON.stringify(h.slice(-10)));
   },
 
   withTimeout(promise, ms) {
@@ -19,14 +19,14 @@ window.NawaDialogueBrain = {
   async askLiveDialogue(userMsg) {
     this.addTurn("user", userMsg);
     const hist = this.getHistory();
-    const recentCtx = hist.slice(-4).map(m => `${m.role === "user" ? "س" : "ج"}: ${m.content}`).join(" | ");
+    const ctx = hist.slice(-4).map(m => `${m.role === "user" ? "س" : "ج"}: ${m.content}`).join(" | ");
 
     // 1. البوابة السرية للمفاتيح المفعلة (إن وجدت)
     if (window.NawaProGateway) {
       const hasRoute = localStorage.getItem("NAWA_KEY_GROQ") || localStorage.getItem("NAWA_KEY_GEMINI") || localStorage.getItem("NAWA_EDGE_PROXY_URL");
       if (hasRoute) {
         try {
-          const gw = await this.withTimeout(window.NawaProGateway.executeSmart(`أجب بالعربية بذكاء واختصار وارتبط بالسياق: ${recentCtx}`, "DEEP_LOGIC"), 7000);
+          const gw = await this.withTimeout(window.NawaProGateway.executeSmart(`ناقش بذكاء وعمق وبالعربية الفصحى بناءً على السياق: ${ctx}`, "DEEP_LOGIC"), 7000);
           if (gw?.response && !gw.response.startsWith("[JUTSU-32 OFFLINE")) {
             this.addTurn("assistant", gw.response);
             return gw.response;
@@ -35,40 +35,48 @@ window.NawaDialogueBrain = {
       }
     }
 
-    // 2. الاتصال السحابي الحي بصيغة GET مختصرة متوافقة 100% مع المتصفح
+    // 2. محرك المحادثة السحابي الحر
     try {
-      const compactPrompt = encodeURIComponent(`أجب بالعربية الفصحى بذكاء وعمق وباختصار مفيد بناءً على السياق: ${recentCtx.slice(-260)}`);
-      const url = "https://text." + "pollinations" + ".ai/" + compactPrompt + "?model=openai&seed=" + Date.now();
-      const res = await this.withTimeout(fetch(url), 7000);
+      const q = encodeURIComponent(`أجب بالعربية الفصحى بعمق ووضوح وارتبط بالحوار: ${ctx.slice(-280)}`);
+      const url = "https://text." + "pollinations" + ".ai/" + q + "?model=openai&seed=" + Date.now();
+      const res = await this.withTimeout(fetch(url), 7500);
       if (res && res.ok) {
         const txt = (await res.text()).trim();
-        if (txt && txt.length > 4 && !txt.includes("<html")) {
+        if (txt && txt.length > 5 && !txt.includes("<html")) {
           this.addTurn("assistant", txt);
           return txt;
         }
       }
     } catch (e) {}
 
-    // 3. المحرك التحليلي والحسابي المحلي (يجيب بالأرقام والحقائق دون أي كليشة مكررة)
-    const fullCtx = hist.map(m => m.content).join(" ");
+    // 3. الاستعلام المعرفي المباشر من الموسوعة العلمية (ويكيبيديا العربية)
+    try {
+      const topic = userMsg.replace(/ما هو|ما هي|اشرح|تكلم عن|كيف|لماذا|؟|\?/g, "").trim().slice(0, 60);
+      if (topic.length >= 2) {
+        const wUrl = "https://ar." + "wikipedia" + ".org/w/api.php?action=query&list=search&srsearch=" + encodeURIComponent(topic) + "&format=json&origin=*";
+        const wRes = await this.withTimeout(fetch(wUrl), 4500);
+        if (wRes && wRes.ok) {
+          const wData = await wRes.json();
+          const hits = wData?.query?.search || [];
+          if (hits.length > 0) {
+            const summary = hits.slice(0, 2).map(h => "• " + h.snippet.replace(/<[^>]+>/g, "")).join("\n");
+            const ans = `إليك خلاصة علمية حول (${hits[0].title}):\n${summary}\n\nأي نقطة من هذه تحب أن نتعمق في تحليلها الآن؟`;
+            this.addTurn("assistant", ans);
+            return ans;
+          }
+        }
+      }
+    } catch (e) {}
+
+    // 4. المحلل الهندسي والعملي المحلي
     if (/رمل|اسمنت|سمنت|خرسانة|صب|بناء|متر/.test(userMsg)) {
-      const calcReply = "حساب كمية الرمل يعتمد على نوع العمل الهندسي:\n" +
-        "• للخرسانة المسلحة (لكل 1 متر مكعب): تحتاج تقريباً 0.45 متر مكعب رمل (ما يعادل 700 إلى 750 كغم رمل) مع 350 كغم إسمنت.\n" +
-        "• للياخة / اللبخ (لكل 1 متر مربع بسمك 2 سم): تحتاج حوالي 25 إلى 30 كغم رمل.\n" +
-        "• لبناء الطابوق (لكل 1000 طابوقة): تحتاج حوالي 0.5 متر مكعب رمل (نحو 800 كغم).\n\n" +
-        "حدد لي المساحة بالمتر المربع أو حجم الصب بالمتر المكعب لأحسب لك الكمية الدقيقة فوراً.";
-      this.addTurn("assistant", calcReply);
-      return calcReply;
+      const calc = "لحساب المواد بدقة:\n• كل 1 متر مكعب خرسانة مسلحة يحتاج: 0.45 م³ رمل + 0.80 م³ حصى + 350 كغم إسمنت.\n• كل 1000 طابوقة تحتاج: 0.50 م³ رمل + 200 كغم إسمنت.\n\nأعطني المساحة أو الحجم لأحسب لك الكمية الكاملة.";
+      this.addTurn("assistant", calc);
+      return calc;
     }
 
-    if (/فندق|مشروع/.test(fullCtx)) {
-      const pReply = "لإكمال خطة المشروع بدقة، حدد لي الآن: كم عدد الغرف أو الطوابق المقترحة، وما هي المساحة التقريبية للأرض؟";
-      this.addTurn("assistant", pReply);
-      return pReply;
-    }
-
-    const dynamicReply = `أهلاً بك! حدد سؤالك أو الفكرة التي تريد مناقشتها بتفصيل أكثر وسأبدأ معك التحليل المباشر.`;
-    this.addTurn("assistant", dynamicReply);
-    return dynamicReply;
+    const reply = "فهمت فكرتك؛ اطرح التفاصيل أو المعطيات التي تريد تحليلها وسأبني معك النقاش خطوة بخطوة.";
+    this.addTurn("assistant", reply);
+    return reply;
   }
 };
