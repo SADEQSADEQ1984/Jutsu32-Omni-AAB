@@ -1076,6 +1076,9 @@ setInterval(guaranteeCurtain, 500);
     if (t.includes("ماذا بك") || t.includes("شبيك") || t.includes("شكو ماكو")) {
       return "كل شيء يعمل بكفاءة تامة أخي صادق! كنت أضبط مسارات الاتصال السحابي، والآن أنا جاهز لأي سؤال.";
     }
+    if (/^(نعم|نعك|اي|إي|تمام|اوك|أوك|حسنا|ماشي|ع)$/.test(t)) {
+      return "تم التأكيد أخي صادق؛ اكتب تفاصيل سؤالك أو الموضوع الذي تريده وسأجلب لك المعلومة الدقيقة فوراً.";
+    }
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
       const r = ["أهلاً بك أخي صادق، تفضل بسؤالك.", "يا هلا، جاهز لأي استفسار أو مهمة.", "حياك الله، بشنو تحب نبدأ؟"];
       return r[Math.floor(Math.random() * r.length)];
@@ -1092,11 +1095,11 @@ setInterval(guaranteeCurtain, 500);
           const isFact = /^(ما هو|من هو|ما هي|تعريف|تاريخ|معلومات عن|حدثني عن)/.test(t);
           if (isFact) {
             const topic = t.replace(/^(ما هو|من هو|ما هي|تعريف|معلومات عن|حدثني عن)[ ]+/g, "").replace(/[؟?]/g, "").trim();
-            const wRes = await fetch("https://wikipedia.org" + encodeURIComponent(topic));
+            const wRes = await fetch("https://wikipedia.org" + encodeURIComponent(topic) + "&utf8=&format=json&origin=*");
             if (wRes.ok) {
               const wData = await wRes.json();
-              if (wData.extract && wData.extract.length > 15) {
-                finalAnswer = wData.extract.split(".").slice(0, 2).join(".") + ".";
+              if (wData.query && wData.query.search && wData.query.search.length > 0) {
+                finalAnswer = wData.query.search[0].snippet.replace(/<[^>]*>/g, "") + ".";
               }
             }
           }
