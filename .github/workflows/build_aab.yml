@@ -11,10 +11,10 @@ jobs:
         with: { gradle-version: '8.7' }
       - name: Build Signed AAB
         run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
           yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
-          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
           keytool -genkey -v -keystore app/release.keystore -alias jutsu32 -keyalg RSA -keysize 2048 -validity 10000 -storepass Jutsu32Omni2026 -keypass Jutsu32Omni2026 -dname "CN=Sadiq Al-Saedi, O=Jutsu32, L=Basra, C=IQ"
-          gradle bundleRelease
+          gradle bundleRelease --stacktrace > build.log 2>&1 || (tail -n 30 build.log && exit 1)
       - uses: actions/upload-artifact@v4
         with:
           name: Jutsu32-Omni-Release-AAB
