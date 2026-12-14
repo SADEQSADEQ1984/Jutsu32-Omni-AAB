@@ -1321,29 +1321,14 @@ setInterval(guaranteeCurtain, 500);
   }, 300);
 })();
 </script>
-<script>
-setInterval(() => {
-  document.querySelectorAll("div").forEach(el => {
-    if (el.closest(".dock, .curtain")) return;
-    const cs = getComputedStyle(el);
-    // 1. حذف طبقة الضباب الشفافة التي تغطي أسفل الدردشة
-    if (cs.pointerEvents === "none" && el.getBoundingClientRect().height > 20) {
-      el.remove();
-      return;
-    }
-    // 2. مسح المربعات والظلال المباشرة عن الردود وجعل الخط أسود سميك
-    if (el.innerText && el.innerText.trim().length > 15 && !el.querySelector("input, textarea, button")) {
-      el.style.setProperty("background", "transparent", "important");
-      el.style.setProperty("box-shadow", "none", "important");
-      el.style.setProperty("border", "none", "important");
-      el.style.setProperty("border-radius", "0", "important");
-      el.style.setProperty("color", "#000000", "important");
-      el.style.setProperty("font-weight", "800", "important");
-      el.style.setProperty("width", "100%", "important");
-      el.style.setProperty("max-width", "100%", "important");
-    }
-  });
-}, 300);
-</script>
+<style id="j32-safe-clean">
+  .dock::before, .dock::after, footer::before, footer::after { display: none !important; }
+  .dock { background: #ffffff !important; box-shadow: none !important; border-top: 1px solid #cbd5e1 !important; }
+  main, #chat, .chat, #messages, .messages { padding-bottom: 72px !important; mask-image: none !important; -webkit-mask-image: none !important; }
+  .bubble, .reply, .bot, [class*="bubble"], [class*="reply"] {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    border-radius: 0 !important; color: #000000 !important; font-weight: 800 !important;
+  }
+</style>
 </body>
 </html>
