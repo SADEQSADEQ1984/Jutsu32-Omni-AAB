@@ -1,62 +1,78 @@
-// Nawa AI • Jutsu-32 Interactive 6-Face 3D Command Cube
+// Nawa AI • Jutsu-32 Chamfered Iconic 3D Cyber Core Cube
 (function() {
+  const old = document.querySelector(".j32-cube-wrap");
+  if (old) old.remove();
+
   const st = document.createElement("style");
   st.textContent = `
-    .j32-cube-wrap { position: fixed; bottom: 112px; left: 16px; width: 76px; height: 76px; z-index: 9990; display: flex; align-items: center; justify-content: center; }
-    .j32-orbit { position: absolute; inset: -6px; border-radius: 50%; border: 2px dashed rgba(29,78,216,0.45); pointer-events: none; transition: transform 0.5s ease; }
-    .j32-scene { width: 54px; height: 54px; perspective: 240px; cursor: pointer; }
-    .j32-cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.55s cubic-bezier(.2,.8,.2,1); }
-    .j32-face { position: absolute; width: 54px; height: 54px; border-radius: 12px; background: linear-gradient(135deg, #ffffff, #eff6ff); border: 1.5px solid #1d4ed8; box-shadow: 0 4px 12px rgba(29,78,216,0.18); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: sans-serif; color: #0f172a; backface-visibility: hidden; user-select: none; }
-    .j32-face b { font-size: 16px; line-height: 1.1; }
-    .j32-face span { font-size: 9px; font-weight: 800; color: #1d4ed8; margin-top: 2px; }
-    .j32-spin-btn { position: absolute; right: -10px; bottom: -4px; width: 24px; height: 24px; border-radius: 50%; background: #1d4ed8; color: #fff; border: 2px solid #fff; font-size: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 2px 6px rgba(0,0,0,0.2); z-index: 9992; }
+    .j32-cube-wrap { position: fixed; top: 54px; right: 14px; width: 74px; height: 74px; z-index: 9990; display: flex; align-items: center; justify-content: center; }
+    .j32-semi-ring { position: absolute; inset: -4px; border-radius: 50%; border: 2.5px solid transparent; border-top-color: #1d4ed8; border-right-color: #10b981; transition: transform 0.6s cubic-bezier(.2,.8,.2,1); pointer-events: none; }
+    .j32-scene { width: 52px; height: 52px; perspective: 260px; cursor: pointer; }
+    .j32-cube { width: 100%; height: 100%; position: relative; transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(.2,.8,.2,1); }
+    .j32-face {
+      position: absolute; width: 52px; height: 52px;
+      clip-path: polygon(12px 0%, calc(100% - 12px) 0%, 100% 12px, 100% calc(100% - 12px), calc(100% - 12px) 100%, 12px 100%, 0% calc(100% - 12px), 0% 12px);
+      display: flex; align-items: center; justify-content: center;
+      color: #ffffff; backface-visibility: hidden; user-select: none;
+      box-shadow: inset 0 0 12px rgba(255,255,255,0.35);
+    }
+    .j32-spin-btn {
+      position: absolute; left: -6px; bottom: -2px; width: 22px; height: 22px; border-radius: 50%;
+      background: #0f172a; color: #fff; border: 1.5px solid #fff; font-size: 11px;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 9992;
+    }
   `;
   document.head.appendChild(st);
 
+  // 6 أوجه دلالية ملونة بالكامل برموز هندسية واضحة
   const faces = [
-    { icon: "🌐", label: "ترجمة", mode: "TRANSLATE", rot: "rotateY(0deg) translateZ(27px)", view: "rotateX(0deg) rotateY(0deg)" },
-    { icon: "🎯", label: "قرار", mode: "DECISION_SIM", rot: "rotateY(90deg) translateZ(27px)", view: "rotateX(0deg) rotateY(-90deg)" },
-    { icon: "🔍", label: "تحليل", mode: "RESEARCH", rot: "rotateY(180deg) translateZ(27px)", view: "rotateX(0deg) rotateY(-180deg)" },
-    { icon: "📢", label: "إعلان", mode: "AD_STUDIO", rot: "rotateY(-90deg) translateZ(27px)", view: "rotateX(0deg) rotateY(90deg)" },
-    { icon: "💼", label: "وظيفة", mode: "JOB_MATCH", rot: "rotateX(90deg) translateZ(27px)", view: "rotateX(-90deg) rotateY(0deg)" },
-    { icon: "🛡️", label: "ختم", mode: "CYBER_SEAL", rot: "rotateX(-90deg) translateZ(27px)", view: "rotateX(90deg) rotateY(0deg)" }
+    { mode: "TRANSLATE", bg: "linear-gradient(135deg,#1d4ed8,#3b82f6)", rot: "rotateY(0deg) translateZ(26px)", view: "rotateX(0deg) rotateY(0deg)",
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>` },
+    { mode: "DECISION_SIM", bg: "linear-gradient(135deg,#059669,#10b981)", rot: "rotateY(90deg) translateZ(26px)", view: "rotateX(0deg) rotateY(-90deg)",
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="12 2 19 21 12 17 5 21 12 2"/></svg>` },
+    { mode: "RESEARCH", bg: "linear-gradient(135deg,#6d28d9,#8b5cf6)", rot: "rotateY(180deg) translateZ(26px)", view: "rotateX(0deg) rotateY(-180deg)",
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>` },
+    { mode: "AD_STUDIO", bg: "linear-gradient(135deg,#d97706,#f59e0b)", rot: "rotateY(-90deg) translateZ(26px)", view: "rotateX(0deg) rotateY(90deg)",
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9 9 0 0 1 0 14"/></svg>` },
+    { mode: "JOB_MATCH", bg: "linear-gradient(135deg,#0284c7,#06b6d4)", rot: "rotateX(90deg) translateZ(26px)", view: "rotateX(-90deg) rotateY(0deg)",
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5M2 12l10 5 10-5"/></svg>` },
+    { mode: "CYBER_SEAL", bg: "linear-gradient(135deg,#be123c,#f43f5e)", rot: "rotateX(-90deg) translateZ(26px)", view: "rotateX(90deg) rotateY(0deg)",
+      svg: `<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>` }
   ];
 
-  let idx = 0, orbitDeg = 0;
+  let idx = 0, ringDeg = 0;
   const wrap = document.createElement("div");
   wrap.className = "j32-cube-wrap";
   wrap.innerHTML = `
-    <div class="j32-orbit" id="j32Orbit"></div>
-    <div class="j32-scene" id="j32Scene" title="اضغط لتشغيل الأمر الحالي">
+    <div class="j32-semi-ring" id="j32SemiRing"></div>
+    <div class="j32-scene" id="j32Scene" title="اضغط لتشغيل الرمز الحالي">
       <div class="j32-cube" id="j32Cube">
-        ${faces.map(f => `<div class="j32-face" style="transform:${f.rot}"><b>${f.icon}</b><span>${f.label}</span></div>`).join("")}
+        ${faces.map(f => `<div class="j32-face" style="background:${f.bg};transform:${f.rot}">${f.svg}</div>`).join("")}
       </div>
     </div>
-    <button class="j32-spin-btn" id="j32Spin" title="تدوير المكعب">↻</button>
+    <button class="j32-spin-btn" id="j32Spin" title="تدوير">↻</button>
   `;
   document.body.appendChild(wrap);
 
   const cube = document.getElementById("j32Cube");
-  const orbit = document.getElementById("j32Orbit");
+  const ring = document.getElementById("j32SemiRing");
 
   const rotateNext = (e) => {
     if (e) e.stopPropagation();
     idx = (idx + 1) % faces.length;
-    orbitDeg += 60;
+    ringDeg += 90;
     cube.style.transform = faces[idx].view;
-    orbit.style.transform = `rotate(${orbitDeg}deg)`;
+    ring.style.transform = `rotate(${ringDeg}deg)`;
   };
 
   document.getElementById("j32Spin").onclick = rotateNext;
 
-  // دعم السحب بالإصبع لتدوير المكعب
-  let startX = 0;
-  wrap.addEventListener("touchstart", e => { startX = e.touches[0].clientX; }, { passive: true });
+  let sx = 0, sy = 0;
+  wrap.addEventListener("touchstart", e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
   wrap.addEventListener("touchend", e => {
-    if (Math.abs(e.changedTouches[0].clientX - startX) > 20) rotateNext();
+    if (Math.abs(e.changedTouches[0].clientX - sx) > 18 || Math.abs(e.changedTouches[0].clientY - sy) > 18) rotateNext();
   });
 
-  // فتح المحرك المختص عند النقر على الوجه الظاهر
   document.getElementById("j32Scene").onclick = () => {
     document.getElementById("dockToolsBtn")?.click();
     const sel = document.getElementById("nawaToolMode");
