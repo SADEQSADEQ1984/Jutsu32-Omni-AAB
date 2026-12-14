@@ -1053,13 +1053,15 @@ setInterval(guaranteeCurtain, 500);
   const STORAGE_KEY = "nawa_saved_conversation_v6";
 
   window.getLatestUserText = function() {
-    const fields = document.querySelectorAll("input[type='text'], input:not([type]), textarea");
-    for (let f of fields) {
-      if (f.value && f.value.trim() && f.id !== "peerRoomInput" && f.id !== "roomMsgInput") {
-        return f.value.trim();
+    if (window._lastUserQ && window._lastUserQ.trim()) return window._lastUserQ.trim();
+    const chat = document.getElementById("chat");
+    if (chat) {
+      const bubbles = Array.from(chat.children).filter(el => el.innerText && el.innerText.trim().length > 0);
+      if (bubbles.length > 0) {
+        return bubbles[bubbles.length - 1].innerText.trim();
       }
     }
-    return window._lastUserQ || "";
+    return "";
   };
 
   document.addEventListener("input", e => {
