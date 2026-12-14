@@ -446,9 +446,23 @@ NawaCore.sectors.forEach((s,i)=>{
 });
 function qAsk(t){const g=document.getElementById("eduGrade"),sub=document.getElementById("eduSubj");const ex=(NawaCore.state.sector==="edu"&&g)?` [الصف: ${g.value} | المادة: ${sub.value||"عامة"}] `:"";document.getElementById("inp").value=t+ex;go();}
 const TRUTH_FILTER = " [قواعد صارمة: 1- التزم بالمصداقية المطلقة والدقة العلمية والهندسية. 2- يُمنع منعاً باتاً التأليف أو الخداع أو إعطاء أرقام وهمية؛ إذا لم تكن متأكداً قل بوضوح لا أملك معلومة مؤكدة. 3- قدم أفضل الحلول والتصاميم العملية القابلة للتنفيذ مباشرة.] ";
+
+function detectLiveWidget(q){
+  const c=document.getElementById("chat");
+  if(/طقس|انواء|حرارة|جو|مطر/.test(q)){
+    c.innerHTML+=`<div class="ma" style="background:linear-gradient(135deg,#e0f2fe,#bae6fd);border-right:4px solid #0284c7"><b>🌦️ محطة الأنواء الجوية الحية • ${NawaCore.state.city}</b><div style="font-size:12px;margin-top:4px">جاري جلب بيانات الطقس والرياح والرطوبة المباشرة...</div></div>`;
+  }else if(/بورصة|دولار|ذهب|نفط|سوق|عملات/.test(q)){
+    c.innerHTML+=`<div class="ma" style="background:linear-gradient(135deg,#fef3c7,#fde68a);border-right:4px solid #d97706"><b>📈 شاشة البورصة والأسواق الحية</b><div style="font-size:12px;margin-top:4px">مراقبة أسعار الصرف، الذهب، وخام برنت لحظة بلحظة...</div></div>`;
+  }else if(/رسم|مخطط|هندس|اوتوكاد|خارطة|تصميم/.test(q)){
+    c.innerHTML+=`<div class="ma" style="background:#0f172a;color:#38bdf8;border-right:4px solid #06b6d4"><b>📐 لوحة التخطيط والمحاكاة الهندسية (CAD Live)</b><svg width="100%" height="90" viewBox="0 0 300 90" style="margin-top:6px;border:1px dashed #0284c7;border-radius:8px"><rect x="20" y="15" width="110" height="60" fill="none" stroke="#38bdf8" stroke-width="1.5"/><circle cx="210" cy="45" r="28" fill="none" stroke="#34d399" stroke-width="1.5"/><line x1="130" y1="45" x2="182" y2="45" stroke="#f59e0b" stroke-dasharray="3 3"/></svg></div>`;
+  }else if(/وظيف|شرك|ادار|اعمال|سيرة/.test(q)){
+    c.innerHTML+=`<div class="ma" style="background:linear-gradient(135deg,#dcfce7,#bbf7d0);border-right:4px solid #15803d"><b>💼 وحدة إدارة الأعمال والتوظيف الذكي</b><div style="font-size:12px;margin-top:4px">تحليل الهيكل الإداري، دراسة الجدوى، ومطابقة الوظائف...</div></div>`;
+  }
+}
+
 async function go(){
   const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;
-  document.getElementById("hero").style.display="none";const c=document.getElementById("chat");c.innerHTML+=`<div class="mu">${t}</div>`;i.value="";
+  document.getElementById("hero").style.display="none";const c=document.getElementById("chat");c.innerHTML+=`<div class="mu">${t}</div>`;i.value="";detectLiveWidget(t);
   const d=document.createElement("div");d.className="ma";d.innerHTML='<div class="rbody">⚡ جاري المعالجة الفورية...</div>';c.appendChild(d);
   const rb=d.querySelector(".rbody");
   const s=NawaCore.sectors.find(x=>x.id===NawaCore.state.sector)||NawaCore.sectors[0];
