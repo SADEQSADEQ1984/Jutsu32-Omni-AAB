@@ -1382,5 +1382,22 @@ setInterval(() => {
   }
 })();
 </script>
+<style id="j32-flex-lock">
+  html, body { height: 100dvh !important; margin: 0 !important; padding: 0 !important; overflow: hidden !important; display: flex !important; flex-direction: column !important; background: #f8fafc !important; }
+  main, #chat, .chat, #messages, .messages, .stage {
+    position: relative !important; top: auto !important; bottom: auto !important;
+    flex: 1 1 auto !important; overflow-y: auto !important;
+    padding: 56px 14px 20px 14px !important; margin: 0 !important;
+    background: #f8fafc !important; background-image: none !important;
+    mask-image: none !important; -webkit-mask-image: none !important;
+  }
+  .dock, footer, [class*="dock"] {
+    position: relative !important; bottom: auto !important; flex: 0 0 auto !important;
+    background: #ffffff !important; background-image: none !important;
+    box-shadow: none !important; border-top: 1px solid #cbd5e1 !important;
+    z-index: 50 !important;
+  }
+  .dock::before, .dock::after, main::after, #chat::after, .stage::after { display: none !important; content: none !important; }
+</style>
 </body>
 </html>
