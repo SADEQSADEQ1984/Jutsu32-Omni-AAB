@@ -3,7 +3,7 @@
   const style = document.createElement("style");
   style.textContent = `
     @keyframes dnaPulse { 0%,100% { transform: scale(1); opacity: 0.85; } 50% { transform: scale(1.18); opacity: 1; } }
-    .j32-dna-ring { width: 12px; height: 12px; border-radius: 50%; background: #1d4ed8; box-shadow: 0 0 8px rgba(29,78,216,0.6); animation: dnaPulse 2s infinite; }
+    .j32-dna-ring { width: 26px; height: 26px; border-radius: 50%; background: #1d4ed8; box-shadow: 0 0 8px rgba(29,78,216,0.6); animation: dnaPulse 2s infinite; }
     .j32-quick-bar { position: fixed; bottom: 62px; left: 12px; right: 12px; max-width: 616px; margin: 0 auto; display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px; z-index: 29; scrollbar-width: none; }
     .j32-qchip { background: rgba(255,255,255,0.92); border: 1px solid #cbd5e1; color: #0f172a; border-radius: 99px; padding: 5px 11px; font-size: 11px; font-weight: 700; white-space: nowrap; cursor: pointer; box-shadow: 0 2px 6px rgba(15,23,42,0.06); }
     .j32-qchip:active { background: #1d4ed8; color: #fff; }

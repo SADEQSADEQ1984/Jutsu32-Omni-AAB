@@ -1257,5 +1257,14 @@ setInterval(guaranteeCurtain, 500);
   }, 300);
 })();
 </script>
+<style id="j32-harmony">
+  /* 1. جعل الردود سطوراً مفتوحة بدون مربعات وبخط أسود واضح */
+  .bubble.bot, .msg.bot, .reply, [class*="bot"], [class*="reply"] {
+    background: transparent !important; border: none !important; box-shadow: none !important;
+    border-radius: 0 !important; color: #000000 !important; font-weight: 800 !important;
+  }
+  /* 2. إزالة الظل الضبابي الثابت فوق حقل الكتابة السفلي */
+  .dock::before, .dock::after { display: none !important; }
+</style>
 </body>
 </html>
