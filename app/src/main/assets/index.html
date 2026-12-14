@@ -1271,5 +1271,14 @@ setInterval(guaranteeCurtain, 500);
   /* 2. إزالة الظل الضبابي الثابت فوق حقل الكتابة السفلي */
   .dock::before, .dock::after { display: none !important; }
 </style>
+<script>
+setInterval(() => {
+  document.querySelectorAll("div, section, footer").forEach(el => {
+    if (el.closest(".curtain") || el.querySelector("input, textarea")) return;
+    const t = (el.innerText || "").replace(/\s+/g, " ").trim();
+    if (t === "Nawa AI JUTSU-32" || t === "Nawa AI" || t === "JUTSU-32") el.remove();
+  });
+}, 200);
+</script>
 </body>
 </html>
