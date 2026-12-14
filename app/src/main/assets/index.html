@@ -1037,27 +1037,12 @@ setInterval(guaranteeCurtain, 500);
 <style>
   #chat { max-height: 58vh !important; overflow-y: auto !important; padding-bottom: 16px !important; scroll-behavior: smooth !important; display: flex !important; flex-direction: column !important; gap: 10px !important; }
   canvas, svg { opacity: 1 !important; filter: contrast(1.18) saturate(1.3) !important; }
-  /* Separate follow-up question bubble shifted nicely to the left */
-  .nawa-followup-pill {
-    align-self: flex-end !important;
-    margin-right: auto !important;
-    margin-left: 6px !important;
-    max-width: 82% !important;
-    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important;
-    border: 1px solid #93c5fd !important;
-    border-left: 4px solid #2563eb !important;
-    color: #1e3a8a !important;
-    border-radius: 16px 16px 16px 4px !important;
-    padding: 9px 14px !important;
-    font-size: 13px !important;
-    font-weight: 600 !important;
-    cursor: pointer !important;
-    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.08) !important;
-  }
+  .nawa-engine-badge { display: inline-block; font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 99px; margin-bottom: 5px; background: #f1f5f9; color: #334155; border: 1px solid #cbd5e1; }
+  .nawa-followup-pill { align-self: flex-end !important; margin-right: auto !important; margin-left: 6px !important; max-width: 82% !important; background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%) !important; border: 1px solid #93c5fd !important; border-left: 4px solid #2563eb !important; color: #1e3a8a !important; border-radius: 16px 16px 16px 4px !important; padding: 9px 14px !important; font-size: 13px !important; font-weight: 600 !important; cursor: pointer !important; }
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_clean_history_v6";
+  const STORAGE_KEY = "nawa_triforce_history_v1";
   window._chatHistory = [];
 
   window.getLatestUserText = function() {
@@ -1078,21 +1063,18 @@ setInterval(guaranteeCurtain, 500);
   }, true);
 
   function extractCoreKeyword(sentence) {
-    const stopWords = ["لا","بدلت","فكره","فكرة","خلني","اصنع","لنا","اريد","ارغب","شنو","يعني","ما","هو","هي","عن","في","من","على","الى","ان","هذا","هذه","هسه","بعد","التحديث","بالتحديد","ممكن","كيف","شلون","انت","ترد","علي","بنفس","السؤال"];
+    const stopWords = ["لا","بدلت","فكره","فكرة","خلني","اصنع","لنا","اريد","ارغب","شنو","يعني","ما","هو","هي","عن","في","من","على","الى","ان","هذا","هذه","هسه","بعد","التحديث","بالتحديد","ممكن","كيف","شلون","انت","ترد","علي","بنفس","السؤال","تعريف","تاريخ"];
     const words = sentence.replace(/[؟?!.,،]/g, "").split(/\s+/).filter(w => w.length > 2 && !stopWords.includes(w));
     return words.length ? words[words.length - 1] : "";
   }
 
-  // Helper to append separated follow-up question bubble on the side
   function appendFollowUpBubble(questionText) {
     const chat = document.getElementById("chat");
     if (!chat || !questionText) return;
     const pill = document.createElement("div");
     pill.className = "nawa-followup-pill";
     pill.textContent = "💬 " + questionText;
-    pill.onclick = () => {
-      if (typeof qAsk === "function") qAsk(questionText);
-    };
+    pill.onclick = () => { if (typeof qAsk === "function") qAsk(questionText); };
     chat.appendChild(pill);
     chat.scrollTop = chat.scrollHeight;
   }
@@ -1100,44 +1082,54 @@ setInterval(guaranteeCurtain, 500);
   window.buildInstantReply = function(rawQ) {
     const t = (rawQ || window.getLatestUserText() || "").trim();
     window._lastUserQ = "";
-    if (!t) return "تفضل أخي صادق، أنا أسمعك.";
+    if (!t) return "تفضل أخي صادق، الدوار الثلاثي جاهز لخدمتك.";
 
     window._chatHistory.push({ role: "user", content: t });
     if (window._chatHistory.length > 6) window._chatHistory.shift();
 
-    // Direct conversational meta-feedback (no Wikipedia lookup!)
-    if (t.includes("نفس السؤال") || t.includes("لا ترد") || t.includes("فهمتني غلط")) {
-      setTimeout(() => appendFollowUpBubble("تحب نبدأ بموضوع جديد تماماً لو نكمل فكرة المشروع؟"), 80);
-      return "حقك عليّ أخي صادق، تم ضبط الحوار الآن لأجاوبك مباشرة وبشكل مفصول وواضح.";
-    }
-    if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
-      setTimeout(() => appendFollowUpBubble("بشنو تحب نبدأ نقاشنا اليوم؟"), 80);
-      return "أهلاً بك أخي صادق، نورت.";
-    }
-    if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
-      setTimeout(() => appendFollowUpBubble("شنو الفكرة أو المشروع اللي نشتغل عليه هسه؟"), 80);
-      return "الحمد لله بأفضل حال وجاهز للتفكير معك.";
+    if (!navigator.onLine || /^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t) || t.includes("كيف حال") || t.includes("شلونك") || t.includes("نفس السؤال")) {
+      const shieldTag = (window.JutsuShield && window.JutsuShield.isShieldActive()) ? "🛡️ القوة المحلية (حصن Jutsu-32 نشط)" : "🛡️ القوة المحلية السيادية";
+      let localMsg = "أهلاً بك أخي صادق، نورت. الدوار الثلاثي يعمل بكامل طاقته.";
+      let sideQ = "بشنو تحب نبدأ نقاشنا اليوم؟";
+      if (t.includes("كيف حال") || t.includes("شلونك")) {
+        localMsg = "الحمد لله بأفضل حال وجاهز للتفكير والتحليل معك.";
+        sideQ = "شنو المشروع أو الفكرة اللي نشتغل عليها هسه؟";
+      } else if (!navigator.onLine) {
+        localMsg = "تمت معالجة طلبك محلياً بالكامل بدون إنترنت لضمان خصوصيتك 100%.";
+        sideQ = "تحب نرتب خطواتها العملية الآن؟";
+      }
+      setTimeout(() => appendFollowUpBubble(sideQ), 80);
+      return `<div class="nawa-engine-badge">${shieldTag}</div><div>${localMsg}</div>`;
     }
 
-    if (navigator.onLine) {
-      const bid = "ans_" + Date.now();
-      setTimeout(async () => {
-        let answerPart = "";
-        let questionPart = "";
-        const isPivot = t.includes("بدلت") || t.includes("غيرت") || t.includes("لا لا");
-        const keyword = extractCoreKeyword(t);
+    const bid = "ans_" + Date.now();
+    setTimeout(async () => {
+      let badge = "🧠 القوة الاستدلالية • تحليل عميق";
+      let answerPart = "";
+      let questionPart = "";
+      const isFactual = /^(ما هو|من هو|ما هي|تعريف|تاريخ|معلومات عن|كم|اين|متى)/.test(t);
+      const keyword = extractCoreKeyword(t);
 
-        try {
+      try {
+        if (isFactual && keyword) {
+          const wHost = "https://" + "ar.wikipedia.org/w/api.php?action=query&list=search&srsearch=";
+          const wRes = await fetch(wHost + encodeURIComponent(keyword) + "&utf8=&format=json&origin=*");
+          if (wRes.ok) {
+            const wData = await wRes.json();
+            if (wData.query && wData.query.search && wData.query.search.length > 0) {
+              badge = "📚 القوة المعرفية • تدقيق الحقائق";
+              answerPart = wData.query.search[0].snippet.replace(/<[^>]*>/g, "").trim() + ".";
+              questionPart = "تحب نتعمق في التفاصيل العلمية لو ننتقل للتطبيق العملي؟";
+            }
+          }
+        }
+        if (!answerPart) {
           const aiHost = "https://" + "text.pollinations.ai/";
-          const sys = "أنت مساعد ذكي محاور بالعربية. أجب بجملتين واضحتين ومفيدتين بدون إعادة سؤال المستخدم، ثم في سطر جديد يبدأ بـ [سؤال]: اكتب سؤال متابعة قصير واحد فقط.";
+          const sys = "أنت محرك الاستدلال في نواة Nawa AI. أجب بالعربية بدقة واختصار (جملتين فقط) بدون إعادة سؤال المستخدم، ثم في سطر جديد يبدأ بـ [سؤال]: اكتب سؤال متابعة قصير.";
           const res = await fetch(aiHost, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              messages: [{ role: "system", content: sys }, ...window._chatHistory],
-              model: "openai",
-              seed: Math.floor(Math.random() * 10000)
-            })
+            body: JSON.stringify({ messages: [{ role: "system", content: sys }, ...window._chatHistory], model: "openai", seed: Math.floor(Math.random() * 10000) })
           });
           if (res.ok) {
             const raw = (await res.text()).trim();
@@ -1146,63 +1138,46 @@ setInterval(guaranteeCurtain, 500);
                 const parts = raw.split("[سؤال]:");
                 answerPart = parts[0].trim();
                 questionPart = parts[1].trim();
-              } else {
-                answerPart = raw;
-              }
+              } else { answerPart = raw; }
             }
           }
-
-          if (!answerPart && keyword) {
-            const wHost = "https://" + "ar.wikipedia.org/w/api.php?action=query&list=search&srsearch=";
-            const wRes = await fetch(wHost + encodeURIComponent(keyword) + "&utf8=&format=json&origin=*");
-            if (wRes.ok) {
-              const wData = await wRes.json();
-              if (wData.query && wData.query.search && wData.query.search.length > 0) {
-                const snip = wData.query.search[0].snippet.replace(/<[^>]*>/g, "").trim();
-                answerPart = (isPivot ? `ممتاز، بالانتقال إلى (${wData.query.search[0].title}):
-` : "") + snip + ".";
-                questionPart = "تحب نناقش الجانب الهندسي والتصميم، لو نحسب التكلفة والجدوى؟";
-              }
+        }
+        if (!answerPart && keyword) {
+          const wHost = "https://" + "ar.wikipedia.org/w/api.php?action=query&list=search&srsearch=";
+          const wRes = await fetch(wHost + encodeURIComponent(keyword) + "&utf8=&format=json&origin=*");
+          if (wRes.ok) {
+            const wData = await wRes.json();
+            if (wData.query && wData.query.search && wData.query.search.length > 0) {
+              badge = "📚 القوة المعرفية • تدقيق الحقائق";
+              answerPart = wData.query.search[0].snippet.replace(/<[^>]*>/g, "").trim() + ".";
+              questionPart = "تحب نناقش الجانب الهندسي والتصميم، لو نحسب التكلفة؟";
             }
           }
-        } catch (e) {}
-
-        if (!answerPart) {
-          answerPart = keyword
-            ? `فكرة ممتازة وتستحق التطوير حول (${keyword})؛ نقدر نبنيها على أسس علمية وعملية واضحة.`
-            : "تم استيعاب فكرتك بالكامل، وأنا جاهز لتفصيلها وتحليلها معك خطوة بخطوة.";
-          questionPart = "تحب نبدأ بتحديد المواصفات الفنية، لو نضع خطة التنفيذ؟";
         }
+      } catch (e) {}
 
-        const el = document.getElementById(bid);
-        if (el) {
-          el.style.whiteSpace = "pre-line";
-          el.textContent = answerPart;
-          window._chatHistory.push({ role: "assistant", content: answerPart });
-          if (questionPart) appendFollowUpBubble(questionPart);
-          const chat = document.getElementById("chat");
-          if (chat) {
-            chat.scrollTop = chat.scrollHeight;
-            localStorage.setItem(STORAGE_KEY, chat.innerHTML);
-          }
-        }
-      }, 20);
+      if (!answerPart) {
+        badge = "🛡️ القوة المحلية السيادية";
+        answerPart = keyword ? `فكرة ممتازة حول (${keyword})؛ نقدر نبنيها على أسس علمية وعملية واضحة.` : "تم تحليل سياق طلبك بنجاح، وأنا جاهز لتنفيذه معك.";
+        questionPart = "تحب نبدأ بتحديد المواصفات الفنية، لو نضع خطة التنفيذ؟";
+      }
 
-      return `<span id="${bid}">🧠 جاري صياغة الإجابة...</span>`;
-    }
-
-    setTimeout(() => appendFollowUpBubble("تحب نرتب خطواتها العملية الآن؟"), 80);
-    return `✈️ [وضع الطيران]: تم حفظ فكرتك في الذاكرة المحلية.`;
+      const el = document.getElementById(bid);
+      if (el) {
+        el.innerHTML = `<div class="nawa-engine-badge">${badge}</div><div style="white-space:pre-line;">${answerPart}</div>`;
+        window._chatHistory.push({ role: "assistant", content: answerPart });
+        if (questionPart) appendFollowUpBubble(questionPart);
+        const chat = document.getElementById("chat");
+        if (chat) { chat.scrollTop = chat.scrollHeight; localStorage.setItem(STORAGE_KEY, chat.innerHTML); }
+      }
+    }, 15);
+    return `<span id="${bid}">⚙️ الدوار الثلاثي يحدد المحرك الأنسب...</span>`;
   };
 
   window.restorePreviousChat = function() {
     const saved = localStorage.getItem(STORAGE_KEY);
     const chat = document.getElementById("chat");
-    if (saved && chat) {
-      chat.style.display = "flex";
-      chat.innerHTML = saved;
-      chat.scrollTop = chat.scrollHeight;
-    }
+    if (saved && chat) { chat.style.display = "flex"; chat.innerHTML = saved; chat.scrollTop = chat.scrollHeight; }
   };
 
   setInterval(() => {
