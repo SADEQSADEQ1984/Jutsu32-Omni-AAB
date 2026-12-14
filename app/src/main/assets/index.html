@@ -1053,16 +1053,21 @@ setInterval(guaranteeCurtain, 500);
   const STORAGE_KEY = "nawa_saved_conversation_v6";
 
   window.getLatestUserText = function() {
-    const inp = document.getElementById("inp");
-    if (inp && inp.value && inp.value.trim()) return inp.value.trim();
-    const uMsgs = document.querySelectorAll(".msg.u, .u");
-    if (uMsgs.length > 0) return uMsgs[uMsgs.length - 1].innerText.trim();
+    const fields = document.querySelectorAll("input[type='text'], input:not([type]), textarea");
+    for (let f of fields) {
+      if (f.value && f.value.trim() && f.id !== "peerRoomInput" && f.id !== "roomMsgInput") {
+        return f.value.trim();
+      }
+    }
     return window._lastUserQ || "";
   };
 
   document.addEventListener("input", e => {
-    if (e.target && e.target.id === "inp" && e.target.value.trim()) {
-      window._lastUserQ = e.target.value.trim();
+    const el = e.target;
+    if (el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA") && el.id !== "peerRoomInput" && el.id !== "roomMsgInput") {
+      if (el.value && el.value.trim()) {
+        window._lastUserQ = el.value.trim();
+      }
     }
   }, true);
 
