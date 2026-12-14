@@ -229,11 +229,6 @@ window.addEventListener("load", function() {
   }
 </style>
 
-<style id="j32-pure-canvas">
-  canvas, svg.orb, [class*="orb"], [class*="gem"], [class*="crystal"] { display: none !important; }
-  button[title*="إعدادات"], #nawaToolsFab { display: none !important; }
-</style>
-<script>localStorage.removeItem("NAWA_OTA_vault_ui.js");localStorage.removeItem("NAWA_OTA_omni_tools_hub.js");</script>
 </head>
 <body>
 
@@ -1262,48 +1257,28 @@ setInterval(guaranteeCurtain, 500);
   }, 300);
 })();
 </script>
-<style id="j32-harmony">
-  /* 1. جعل الردود سطوراً مفتوحة بدون مربعات وبخط أسود واضح */
-  .bubble.bot, .msg.bot, .reply, [class*="bot"], [class*="reply"] {
-    background: transparent !important; border: none !important; box-shadow: none !important;
-    border-radius: 0 !important; color: #000000 !important; font-weight: 800 !important;
-  }
-  /* 2. إزالة الظل الضبابي الثابت فوق حقل الكتابة السفلي */
-  .dock::before, .dock::after { display: none !important; }
+<style id="j32-exact">
+  canvas, svg.orb, [class*="orb"], [class*="gem"], [class*="crystal"] { display: none !important; }
+  button[title*="إعدادات"], #nawaToolsFab { display: none !important; }
+  .dock::before { height: 14px !important; top: -14px !important; opacity: 0.5 !important; }
+  main, #chat, .chat, #messages, .messages { padding-bottom: 88px !important; }
 </style>
 <script>
+localStorage.removeItem("NAWA_OTA_vault_ui.js");
+localStorage.removeItem("NAWA_OTA_omni_tools_hub.js");
 setInterval(() => {
-  document.querySelectorAll("div, section, footer").forEach(el => {
-    if (el.closest(".curtain") || el.querySelector("input, textarea")) return;
+  document.querySelectorAll("div").forEach(el => {
+    const cls = (el.className || "").toString();
+    if (el.closest(".curtain, .dock") || cls.includes("curtain") || cls.includes("handle") || cls.includes("tab") || el.style.position === "fixed") return;
     const t = (el.innerText || "").replace(/\s+/g, " ").trim();
-    if (t === "Nawa AI JUTSU-32" || t === "Nawa AI" || t === "JUTSU-32") el.remove();
-  });
-}, 200);
-</script>
-<script>
-setInterval(() => {
-  document.querySelectorAll("div, main, section").forEach(el => {
-    if (el.closest(".curtain, .dock")) return;
-    const cs = getComputedStyle(el);
-    // 1. إزالة التدرج الأبيض / التلاشي من حاوية الدردشة
-    if (cs.backgroundImage && cs.backgroundImage.includes("gradient")) {
-      el.style.setProperty("background-image", "none", "important");
-      el.style.setProperty("background", "#f8fafc", "important");
-    }
-    el.style.setProperty("mask-image", "none", "important");
-    el.style.setProperty("-webkit-mask-image", "none", "important");
-
-    // 2. إلغاء مربعات الحوار وجعل الكلام سطوراً مفتوحة بخط أسود سميك
-    const txt = (el.innerText || "").trim();
-    if (txt.length > 0 && !el.querySelector("input, textarea, button") && el.getBoundingClientRect().width < window.innerWidth * 0.96) {
+    if (t === "Nawa AI JUTSU-32" || t === "Nawa AI" || t === "JUTSU-32") { el.style.display = "none"; return; }
+    if (t.length > 0 && !el.querySelector("input, textarea, button") && el.getBoundingClientRect().width < window.innerWidth * 0.92) {
       el.style.setProperty("background", "transparent", "important");
       el.style.setProperty("border", "none", "important");
       el.style.setProperty("box-shadow", "none", "important");
       el.style.setProperty("border-radius", "0", "important");
       el.style.setProperty("color", "#000000", "important");
       el.style.setProperty("font-weight", "800", "important");
-      el.style.setProperty("width", "100%", "important");
-      el.style.setProperty("max-width", "100%", "important");
     }
   });
 }, 250);
