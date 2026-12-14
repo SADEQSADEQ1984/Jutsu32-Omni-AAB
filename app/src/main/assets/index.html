@@ -137,7 +137,7 @@ body{background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 55%,#e2e8f0 100%);colo
   </div>
   <div style="display:flex;align-items:center;gap:6px">
     <div class="badge" id="pts" onclick="openPanel('infoBox')" style="white-space:nowrap;cursor:pointer" title="معلومات الخصوصية والنقاط">0 نقطة ℹ️</div><button class="ibtn" id="modeBtn" onclick="cycleMode()" title="وضع الاستجابة" style="width:auto;padding:0 10px;border-radius:14px;font-size:11px;font-weight:800;color:#1d4ed8">🤖 تلقائي</button>
-    <button class="ibtn" onclick="openPanel('alarmBox')" title="المواعيد والتنبيهات" style="position:relative">🔔<span id="alCount" style="display:none;position:absolute;top:-3px;right:-3px;background:#dc2626;color:#fff;font-size:9px;width:15px;height:15px;border-radius:50%;align-items:center;justify-content:center;font-weight:bold">0</span></button><button class="ibtn" onclick="newChat()" title="محادثة جديدة">✨</button>
+    <button class="ibtn" onclick="openPanel('gpsBox')" title="الملاح الصوتي GPS">🧭</button><button class="ibtn" onclick="openPanel('alarmBox')" title="المواعيد والتنبيهات" style="position:relative">🔔<span id="alCount" style="display:none;position:absolute;top:-3px;right:-3px;background:#dc2626;color:#fff;font-size:9px;width:15px;height:15px;border-radius:50%;align-items:center;justify-content:center;font-weight:bold">0</span></button><button class="ibtn" onclick="newChat()" title="محادثة جديدة">✨</button>
     <button class="ibtn" onclick="snapScreen()" title="لقطة شاشة">📸</button>
     <button class="ibtn" id="muteBtn" onclick="toggleMute()" title="كتم/تشغيل الصوت" style="font-size:15px">🔊</button><button class="ibtn" id="langBtn" onclick="toggleLang()" style="font-size:11px;font-weight:800">EN</button>
   </div>
@@ -162,6 +162,16 @@ body{background:linear-gradient(180deg,#ffffff 0%,#f1f5f9 55%,#e2e8f0 100%);colo
   </div>
 </div>
 <div class="wrap">
+  <div id="gpsBox" class="drawer">
+    <b style="color:#1d4ed8;font-size:14px">🧭 الملاح الصوتي الذكي (يعمل في الخلفية)</b>
+    <input id="destName" placeholder="اكتب وجهتك (مثلاً: العشار، جامعة البصرة، المطار...)">
+    <div style="display:flex;gap:6px;margin-top:6px">
+      <select id="travelMode" style="flex:1"><option value="car">🚗 بالسيارة (50 كم/س)</option><option value="walk">🚶 مشي على الأقدام (5 كم/س)</option></select>
+      <button onclick="startGpsNav()" style="flex:1;background:#1d4ed8;color:#fff;border:none;padding:10px;border-radius:10px;font-weight:bold;margin-top:7px">▶️ بدء التتبع الصوتي</button>
+    </div>
+    <div id="gpsStatus" style="margin-top:8px;padding:8px;background:#f1f5f9;border-radius:10px;font-size:12px;color:#0f172a">📍 جاهز لتحديد موقعك وحساب المسافة...</div>
+    <button id="stopGpsBtn" onclick="stopGpsNav()" style="display:none;margin-top:6px;width:100%;background:#dc2626;color:#fff;border:none;padding:8px;border-radius:10px;font-weight:bold">⏹️ إيقاف التتبع الصوتي</button>
+  </div>
   <div id="alarmBox" class="drawer">
     <b style="color:#1d4ed8;font-size:14px">🔔 منبه المواعيد والتذكيرات الذكية</b>
     <input id="alTitle" placeholder="عنوان الموعد (مثلاً: جلسة محكمة، مباراة، محاضرة...)">
@@ -377,6 +387,56 @@ setInterval(()=>{
   });
 },5000);
 window.addEventListener("load",renderAlarms);
+
+
+let gpsWatch=null, wakeLockObj=null, lastSpokenKm=-1;
+function sayNav(txt){
+  if(localStorage.getItem("nawa_v")==="off")return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(txt);u.lang="ar-SA";window.speechSynthesis.speak(u);
+}
+async function startGpsNav(){
+  const dest=document.getElementById("destName").value.trim();
+  const mode=document.getElementById("travelMode").value;
+  const st=document.getElementById("gpsStatus");
+  if(!dest){alert("اكتب اسم المنطقة أو الوجهة أولاً");return;}
+  if(!navigator.geolocation){st.textContent="⚠️ جهازك لا يدعم GPS";return;}
+  try{if("wakeLock" in navigator)wakeLockObj=await navigator.wakeLock.request("screen");}catch(e){}
+  document.getElementById("stopGpsBtn").style.display="block";
+  st.innerHTML=`🛰️ جاري تحديد إحداثياتك والتوجه نحو <b>${dest}</b>...`;
+  sayNav(`تم تفعيل الملاح الصوتي إلى ${dest}. يمكنك قفل الشاشة وسأخبرك بالمسافة والوقت باستمرار.`);
+  
+  let targetLat=30.5085, targetLon=47.7804;
+  try{
+    const gRes=await fetch("https://openstreetmap.org"+encodeURIComponent(dest+" العراق"));
+    const gData=await gRes.json();
+    if(gData[0]){targetLat=parseFloat(gData[0].lat);targetLon=parseFloat(gData[0].lon);}
+  }catch(e){}
+
+  gpsWatch=navigator.geolocation.watchPosition(pos=>{
+    const lat1=pos.coords.latitude, lon1=pos.coords.longitude;
+    const R=6371, dLat=(targetLat-lat1)*Math.PI/180, dLon=(targetLon-lon1)*Math.PI/180;
+    const a=Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(targetLat*Math.PI/180)*Math.sin(dLon/2)**2;
+    const km=R*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    const speed=(mode==="walk")?5:50;
+    const mins=Math.max(1,Math.round((km/speed)*60));
+    const mType=(mode==="walk")?"مشياً على الأقدام":"بالسيارة";
+    st.innerHTML=`📍 موقعك الحالي: (${lat1.toFixed(4)}, ${lon1.toFixed(4)})<br>🎯 الوجهة: <b>${dest}</b><br>📏 المسافة المتبقية: <b>${km.toFixed(2)} كم</b> • ⏱️ الوصول خلال: <b>${mins} دقيقة</b> (${mType})`;
+    if(km<0.08){
+      sayNav(`لقد وصلت إلى وجهتك ${dest} بالسلامة.`);
+      stopGpsNav();
+    }else if(Math.abs(km-lastSpokenKm)>=0.3){
+      lastSpokenKm=km;
+      sayNav(`المسافة المتبقية إلى ${dest} هي ${km.toFixed(1)} كيلومتر، والوقت المتوقع للوصول ${mins} دقيقة ${mType}.`);
+    }
+  }, err=>{st.textContent="⚠️ يرجى تفعيل موقع GPS في الهاتف";}, {enableHighAccuracy:true, maximumAge:3000});
+}
+function stopGpsNav(){
+  if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;}
+  if(wakeLockObj){try{wakeLockObj.release();}catch(e){}}
+  document.getElementById("stopGpsBtn").style.display="none";
+  document.getElementById("gpsStatus").textContent="⏹️ تم إيقاف الملاحة الصوتية.";
+}
 
 function openPanel(id){document.querySelectorAll(".drawer").forEach(d=>{if(d.id!==id)d.classList.remove("open");});document.getElementById(id).classList.toggle("open");refreshUI();}
 function newChat(){document.getElementById("chat").innerHTML="";document.getElementById("hero").style.display="block";const s=document.getElementById("hsub");const old=s.textContent;s.textContent="✨ تم فتح جلسة جديدة نظيفة";s.style.color="#1d4ed8";setTimeout(()=>{s.textContent=old;s.style.color="#475569";},1500);}
