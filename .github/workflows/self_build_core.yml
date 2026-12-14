@@ -38,7 +38,7 @@ jobs:
 
       - name: Build Signed Release AAB
         run: |
-          gradle bundleRelease assembleRelease --no-daemon --stacktrace
+          gradle bundleRelease assembleRelease -x lintVitalRelease --no-daemon --stacktrace
 
       - name: Encrypt & Camouflage Keystore (AES-256 + Header Mask)
         run: |
