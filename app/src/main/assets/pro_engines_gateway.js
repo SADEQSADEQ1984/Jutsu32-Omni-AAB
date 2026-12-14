@@ -19,6 +19,25 @@ window.NawaProGateway = {
     return false;
   },
 
+  // 0. الخادم الوسيط السحابي (يخدم المستخدمين دون كشف مفاتيحك)
+  async callEdgeProxy(prompt, taskType = "GENERAL") {
+    const proxyUrl = localStorage.getItem("NAWA_EDGE_PROXY_URL");
+    if (!proxyUrl) return null;
+    const deviceId = localStorage.getItem("NAWA_DEV_ID") || (() => {
+      const id = "DEV-" + Math.random().toString(36).slice(2, 10);
+      localStorage.setItem("NAWA_DEV_ID", id);
+      return id;
+    })();
+    const tier = localStorage.getItem("NAWA_USER_TIER") || "FREE";
+    const res = await fetch(proxyUrl, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt, taskType, userTier: tier, deviceId })
+    });
+    const d = await res.json();
+    if (d?.error === "DAILY_QUOTA_EXCEEDED") return "⚠️ استهلكت حصتك اليومية المجانية (15 طلباً). قم بالترقية إلى باقة Pro للاستخدام غير المحدود.";
+    return d?.response || null;
+  },
+
   // 1. دالة خادم Google Gemini المتخصصة (تحليل عميق ووسائط)
   async callGemini(prompt, key) {
     const res = await fetch(`https://googleapis.com{key}`, {
@@ -90,6 +109,8 @@ window.NawaProGateway = {
       local_sovereign: () => this.callLocalSovereign(prompt)
     };
 
+    const proxyReply = await this.callEdgeProxy(prompt, taskType);
+    if (proxyReply) return { engine: "sovereign_edge_proxy", response: proxyReply };
     for (const id of chain) {
       try {
         const key = localStorage.getItem(this.engines[id]?.keyStorage);
