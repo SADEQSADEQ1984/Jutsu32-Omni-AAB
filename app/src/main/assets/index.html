@@ -229,68 +229,6 @@ window.addEventListener("load", function() {
   }
 </style>
 
-<style id="j32-final-clean">
-  canvas, [class*="orb"], [id*="orb"] { display: none !important; }
-  *::before, *::after { background-image: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-  .dock, footer, [class*="dock"], [class*="input"] {
-    background: #ffffff !important; background-image: none !important;
-    box-shadow: none !important; border-top: 1px solid #e2e8f0 !important;
-  }
-  main, #chat, .chat, #messages, .messages {
-    background: #f8fafc !important;
-    padding-top: 54px !important;
-    padding-bottom: 72px !important;
-  }
-  main div, #chat div, .chat div, #messages div, .messages div {
-    background: transparent !important;
-    border: none !important;
-    border-left: none !important;
-    border-right: none !important;
-    box-shadow: none !important;
-    border-radius: 0 !important;
-    color: #000000 !important;
-    font-weight: 800 !important;
-    font-size: 16px !important;
-    line-height: 1.75 !important;
-  }
-  [class*="user"], [class*="me"], [class*="sent"] {
-    background: #e2e8f0 !important;
-    border-radius: 20px !important;
-    padding: 9px 15px !important;
-    display: inline-block !important;
-    width: auto !important;
-  }
-</style>
-<script>
-setInterval(() => {
-  document.querySelectorAll("canvas, svg").forEach(el => { if (!el.closest(".dock, .curtain, button")) el.style.display = "none"; });
-  document.querySelectorAll("div, h1, h2, span, p").forEach(el => {
-    if (el.closest(".dock, .curtain") || el.style.position === "fixed") return;
-    const t = (el.innerText || "").trim();
-    if (el.children.length === 0 && (t === "Nawa AI" || t === "JUTSU-32")) el.style.display = "none";
-    const r = el.getBoundingClientRect();
-    if (el.children.length === 0 && t === "" && r.height > 40 && r.width > 160) el.style.display = "none";
-  });
-}, 250);
-</script>
-<style id="j32-nuke-all">
-  * { mask-image: none !important; -webkit-mask-image: none !important; }
-  div, section, main, article { background-image: none !important; }
-  [class*="orb"], [class*="gem"], [class*="halo"], [class*="glow"], [class*="stage"]::after, [class*="chat"]::after { display: none !important; opacity: 0 !important; }
-  div[style*="border-radius: 50%"], div[style*="border-radius:50%"] { display: none !important; }
-  div { box-shadow: none !important; border-color: transparent !important; }
-  .dock, .dock * { box-shadow: none !important; }
-  .dock { background: #ffffff !important; border-top: 1px solid #cbd5e1 !important; position: fixed !important; bottom: 0 !important; }
-  main, #chat, .chat, #messages, .messages, .stage {
-    position: fixed !important; top: 50px !important; bottom: 68px !important;
-    left: 0 !important; right: 0 !important; overflow-y: auto !important;
-    background: #f8fafc !important; padding: 12px 14px !important;
-  }
-  main div, #chat div, .chat div, #messages div, .messages div, .stage div {
-    background: transparent !important; border: none !important; border-radius: 0 !important;
-    color: #000000 !important; font-weight: 800 !important; font-size: 16px !important; line-height: 1.75 !important;
-  }
-</style>
 </head>
 <body>
 
@@ -595,8 +533,6 @@ window.addEventListener("load", () => setTimeout(triggerSwordIntro, 350));
 <script src="app.js"></script>
 <script src="vault_ui.js"></script>
 <script src="omni_tools_hub.js"></script>
-<script src="subscription_core.js"></script>
-<script src="unified_dock.js"></script>
 <script src="ota_self_heal.js"></script>
 <script>
 let isEn=false,recog=null;
@@ -1321,14 +1257,5 @@ setInterval(guaranteeCurtain, 500);
   }, 300);
 })();
 </script>
-<style id="j32-safe-clean">
-  .dock::before, .dock::after, footer::before, footer::after { display: none !important; }
-  .dock { background: #ffffff !important; box-shadow: none !important; border-top: 1px solid #cbd5e1 !important; }
-  main, #chat, .chat, #messages, .messages { padding-bottom: 72px !important; mask-image: none !important; -webkit-mask-image: none !important; }
-  .bubble, .reply, .bot, [class*="bubble"], [class*="reply"] {
-    background: transparent !important; border: none !important; box-shadow: none !important;
-    border-radius: 0 !important; color: #000000 !important; font-weight: 800 !important;
-  }
-</style>
 </body>
 </html>
