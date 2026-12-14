@@ -20,11 +20,11 @@
     fontFamily: "sans-serif", direction: "rtl"
   });
 
-  const plan = window.NawaSubscription ? window.NawaSubscription.getPlanSummary() : { badge: "JUTSU-32", deviceId: "J32-CORE" };
+  const plan = window.NawaSubscription ? window.NawaSubscription.getPlanSummary() : { badge: "", deviceId: "J32-CORE" };
   topBar.innerHTML = `
     <div style="display:flex;align-items:center;gap:8px;">
       <div class="j32-dna-ring"></div>
-      <span style="color:#0f172a;font-weight:800;font-size:13px;">JUTSU-32</span>
+      <span style="color:#0f172a;font-weight:800;font-size:13px;"></span>
       <span style="font-size:10px;background:rgba(29,78,216,0.1);color:#1d4ed8;border:1px solid rgba(29,78,216,0.25);padding:2px 8px;border-radius:99px;font-weight:700;">${plan.deviceId}</span>
     </div>
     <div style="display:flex;gap:6px;">
