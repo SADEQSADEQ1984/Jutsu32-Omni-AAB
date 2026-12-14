@@ -229,6 +229,38 @@ window.addEventListener("load", function() {
   }
 </style>
 
+<style id="j32-final-clean">
+  canvas, [class*="orb"], [id*="orb"] { display: none !important; }
+  *::before, *::after { background-image: none !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+  .dock, footer, [class*="dock"], [class*="input"] {
+    background: #ffffff !important; background-image: none !important;
+    box-shadow: none !important; border-top: 1px solid #e2e8f0 !important;
+  }
+  main, #chat, .chat, #messages, .messages {
+    background: #f8fafc !important;
+    padding-top: 54px !important;
+    padding-bottom: 72px !important;
+  }
+  main div, #chat div, .chat div, #messages div, .messages div {
+    background: transparent !important;
+    border: none !important;
+    border-left: none !important;
+    border-right: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    color: #000000 !important;
+    font-weight: 800 !important;
+    font-size: 16px !important;
+    line-height: 1.75 !important;
+  }
+  [class*="user"], [class*="me"], [class*="sent"] {
+    background: #e2e8f0 !important;
+    border-radius: 20px !important;
+    padding: 9px 15px !important;
+    display: inline-block !important;
+    width: auto !important;
+  }
+</style>
 </head>
 <body>
 
@@ -535,8 +567,6 @@ window.addEventListener("load", () => setTimeout(triggerSwordIntro, 350));
 <script src="omni_tools_hub.js"></script>
 <script src="subscription_core.js"></script>
 <script src="unified_dock.js"></script>
-<script src="cyber_cube.js"></script>
-<script src="editorial_chat.js"></script>
 <script src="ota_self_heal.js"></script>
 <script>
 let isEn=false,recog=null;
