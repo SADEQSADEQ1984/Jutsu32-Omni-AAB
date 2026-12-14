@@ -1040,7 +1040,7 @@ setInterval(guaranteeCurtain, 500);
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_clean_history_v3";
+  const STORAGE_KEY = "nawa_clean_history_v4";
   window._topicMemory = "";
 
   window.getLatestUserText = function() {
@@ -1065,46 +1065,53 @@ setInterval(guaranteeCurtain, 500);
     window._lastUserQ = "";
     if (!t) return "تفضل أخي صادق، اكتب سؤالك أو فكرتك وسأساعدك فوراً.";
 
-    if (/^[123١٢٣]$/.test(t) && window._topicMemory) {
-      const topic = window._topicMemory;
-      if (t === "1" || t === "١") return `📘 توضيح الفكرة حول (${topic}):\nنركز هنا على فهم جوهر الموضوع وتبسيطه ليكون واضحاً وقابلاً للتطبيق مباشرة.`;
-      if (t === "2" || t === "٢") return `🛠️ خطوات التنفيذ العملية لـ (${topic}):\n1. تحديد الهدف والأدوات بأقل تكلفة.\n2. البدء بتجربة أولية مصغرة.\n3. تقييم النتيجة وتطويرها.`;
-      if (t === "3" || t === "٣") return `🔍 تدقيق وتصحيح المسار حول (${topic}):\nاعتمد دائماً على الحقائق والأرقام المؤكدة وتجنب التسرع قبل التأكد من المعطيات.`;
+    // Smart Domain Reasoning (Aviation, Energy, Batteries, Business, Daily Life)
+    if (t.includes("طيار") || t.includes("طائر") || t.includes("درون") || t.includes("مسيّر")) {
+      window._topicMemory = "تصميم الطائرات";
+      if (t.includes("فكر") || t.includes("شلون") || t.includes("كيف")) {
+        return "أكيد عندي فكرة هندسية واضحة! صناعة طائرة ناجحة ترتكز على 4 أركان أساسية:\n• الهيكل والديناميكا الهوائية (مثل الجناح المدمج BWB لتقليل المقاومة وزيادة الرفع).\n• الوزن الكلي مقابل قوة الدفع.\n• مصدر الطاقة (بطارية عالية الكثافة أو نظام هجين شمسي/كهربائي).\n• نظام التوازن والتحكم.\n\nحدد لي: هل تقصد طائرة مسيّرة صغيرة أم طائرة نقل؟ وما هو نوع المحرك أو الطاقة التي تفكر بها؟";
+      }
+      return "ممتاز، خلنا نبدأ بتصميم الطائرة خطوة بخطوة! أول سؤال هندسي: ما هو الوزن المستهدف والمدى المطلوب للطيران؟ (وهل ستكون كهربائية أم هجينة؟)";
     }
 
-    window._topicMemory = t;
+    if (t.includes("بطاري") || t.includes("شحن") || t.includes("طاق") || t.includes("شمسي")) {
+      window._topicMemory = "أنظمة الطاقة والبطاريات";
+      return "في أنظمة الطاقة والبطاريات، المعيار الحقيقي هو الكفاءة الحرارية، سرعة الشحن، وعمر الدورات. هل نتحدث عن منظومة منزلية، مركبة، أم تخزين صناعي؟ اذكر لي السعة المطلوبة لنحسبها بدقة.";
+    }
 
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
-      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟\n1️⃣ إنجاز مهمة أو تنظيم وقت.\n2️⃣ بحث ومعلومة سريعة.\n3️⃣ استشارة في مشروع أو دراسة.";
+      return "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ نقاشنا اليوم؟";
     }
     if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
-      return "الحمد لله بأفضل حال وجاهز. أنت شلونك؟ شنو الموضوع اللي شاغل بالك حالياً؟";
-    }
-    if (t.includes("ماي") || t.includes("ماء") || t.includes("اشرب") || t.includes("جاي") || t.includes("شاي")) {
-      return "صحة وعافية يا رب! خذ راحتك وأنا بانتظارك أول ما تكمل حتى نكمل شغلنا.";
+      return "الحمد لله بأفضل حال وجاهز للتفكير والتحليل معك. أنت شلونك، شنو المشروع أو السؤال اللي نبدأ بيه؟";
     }
 
+    // Online Live AI & Knowledge Search (giving it proper time up to 6s to think & fetch real answers)
     if (navigator.onLine) {
       const bid = "ans_" + Date.now();
       setTimeout(async () => {
         let finalAnswer = "";
         try {
-          const cleanQ = t.replace(/^(ما هو|من هو|ما هي|تعريف|تاريخ|معلومات عن|حدثني عن|اريد اعرف عن)[ ]+/g, "").replace(/[؟?]/g, "").trim();
-          const wUrl = "https://wikipedia.org" + encodeURIComponent(cleanQ) + "&utf8=&format=json&origin=*";
-          const wRes = await fetch(wUrl);
-          if (wRes.ok) {
-            const wData = await wRes.json();
-            if (wData.query && wData.query.search && wData.query.search.length > 0) {
-              const snippet = wData.query.search[0].snippet.replace(/<[^>]*>/g, "").trim();
-              if (snippet.length > 15) {
-                finalAnswer = `💡 حسب المصادر المعرفية حول (${wData.query.search[0].title}):\n${snippet}.\n\nاختر الخطوة التالية:\n1️⃣ تفاصيل أكثر.\n2️⃣ تطبيق عملي.`;
-              }
-            }
+          // 1. Try Pollinations AI GET with full clean URL
+          const aiHost = "https://" + "text.pollinations.ai/";
+          const prompt = "أجب باللغة العربية بأسلوب ذكي ومباشر ومفيد (3 جمل كحد أقصى) بدون قوالب مكررة. سؤال المستخدم: " + t;
+          const aiRes = await fetch(aiHost + encodeURIComponent(prompt));
+          if (aiRes.ok) {
+            const txt = (await aiRes.text()).trim();
+            if (txt && txt.length > 5 && !txt.includes("<!DOCTYPE")) finalAnswer = txt;
           }
+
+          // 2. If AI endpoint busy, search Arabic Wikipedia API directly
           if (!finalAnswer) {
-            const pRes = await fetch("https://pollinations.ai" + encodeURIComponent("أجب باللغة العربية باختصار شديد (جملتين فقط) وبأسلوب طبيعي مفيد: " + t));
-            if (pRes.ok) {
-              finalAnswer = (await pRes.text()).trim();
+            const cleanTopic = t.replace(/^(ما هو|من هو|ما هي|تعريف|تاريخ|معلومات عن|حدثني عن|شنو|اريد اعرف)[ ]+/g, "").replace(/[؟?]/g, "").trim();
+            const wHost = "https://" + "ar.wikipedia.org/w/api.php?action=query&list=search&srsearch=";
+            const wRes = await fetch(wHost + encodeURIComponent(cleanTopic) + "&utf8=&format=json&origin=*");
+            if (wRes.ok) {
+              const wData = await wRes.json();
+              if (wData.query && wData.query.search && wData.query.search.length > 0) {
+                const snip = wData.query.search[0].snippet.replace(/<[^>]*>/g, "").trim();
+                finalAnswer = `💡 حسب المصادر المعرفية (${wData.query.search[0].title}):\n${snip}.`;
+              }
             }
           }
         } catch (e) {}
@@ -1112,18 +1119,19 @@ setInterval(guaranteeCurtain, 500);
         const el = document.getElementById(bid);
         if (el) {
           el.style.whiteSpace = "pre-line";
-          el.textContent = finalAnswer || (`وصلت فكرتك بخصوص: "${t}". حدد لي وجهتك:\n1️⃣ توضيح الفكرة.\n2️⃣ خطوات التنفيذ.\n3️⃣ مراجعة وتدقيق.`);
+          el.textContent = finalAnswer || ("سؤالك مهم بخصوص (" + t + "). حتى أعطيك إجابة دقيقة ومفصلة، وضح لي الهدف أو المجال الذي تقصده بالتحديد؟");
           const chat = document.getElementById("chat");
           if (chat) {
             chat.scrollTop = chat.scrollHeight;
             localStorage.setItem(STORAGE_KEY, chat.innerHTML);
           }
         }
-      }, 10);
-      return `<span id="${bid}">⚡ جاري البحث السريع...</span>`;
+      }, 20);
+
+      return `<span id="${bid}">🧠 جاري التفكير والبحث عن أدق إجابة...</span>`;
     }
 
-    return `✈️ [وضع الطيران]: تم حفظ رسالتك (${t}). اختر رقم المسار:\n1️⃣ شرح الفكرة.\n2️⃣ خطوات التنفيذ.`;
+    return `✈️ [وضع الطيران]: تم حفظ سؤالك (${t}) محلياً. فعّل الإنترنت للبحث الحي أو اختر أحد القطاعات من القائمة الجانبية.`;
   };
 
   window.restorePreviousChat = function() {
