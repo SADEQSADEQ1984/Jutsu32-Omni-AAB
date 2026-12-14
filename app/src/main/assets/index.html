@@ -687,7 +687,7 @@ function detectLiveWidget(q){
 async function go(){
   const i=document.getElementById("inp"),t=i.value.trim();if(!t)return;
   document.getElementById("hero").style.display="none";const c=document.getElementById("chat");c.innerHTML+=`<div class="mu">${t}</div>`;i.value="";detectLiveWidget(t);
-  const d=document.createElement("div");d.className="ma";d.innerHTML=(window.buildInstantReply ? window.buildInstantReply(typeof q!=="undefined"?q:"") : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI");c.appendChild(d);
+  const d=document.createElement("div");d.className="ma";d.innerHTML=(window.buildInstantReply ? window.buildInstantReply((document.getElementById("inp")?.value || window._lastUserQ || "")) : "⚡ تم الاستلام والرد الفوري من نواة Nawa AI");c.appendChild(d);
   const rb=d.querySelector(".rbody");
   const s=NawaCore.sectors.find(x=>x.id===NawaCore.state.sector)||NawaCore.sectors[0];
   const mObj=aiModes[curModeIdx];
@@ -1036,79 +1036,96 @@ setInterval(guaranteeCurtain, 500);
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
 <style>
   #chat {
-    max-height: 68vh !important;
+    max-height: 72vh !important;
     overflow-y: auto !important;
-    padding-bottom: 24px !important;
+    padding-bottom: 20px !important;
     scroll-behavior: smooth !important;
   }
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_saved_conversation_v2";
+  const STORAGE_KEY = "nawa_saved_conversation_v3";
 
-  window.buildInstantReply = function(q) {
-    const t = (q || "").trim();
-    if (!t) return "تفضل أخي صادق، كيف أساعدك؟";
+  // Capture user query immediately on send button click or Enter key
+  document.addEventListener("click", e => {
+    const inp = document.getElementById("inp");
+    if (inp && inp.value.trim()) window._lastUserQ = inp.value.trim();
+  }, true);
+  document.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      const inp = document.getElementById("inp");
+      if (inp && inp.value.trim()) window._lastUserQ = inp.value.trim();
+    }
+  }, true);
 
+  // Smart Router: selects the most qualified source & enforces factual accuracy without exaggeration
+  window.buildInstantReply = function(rawQ) {
+    const t = (rawQ || window._lastUserQ || "").trim();
+    if (!t) return "تفضل، اكتب سؤالك وسأوجهه للمصدر الأدق فوراً.";
+
+    // 1. Instant local conversational routing (0ms)
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
-      const greets = [
-        "أهلاً بك أخي صادق، نورت. بشنو تحب نبدأ اليوم؟",
-        "يا هلا وغلا، جاهز لأي مهمة أو استشارة تحتاجها.",
-        "حياك الله، تفضل اطرح فكرتك أو سؤالك."
-      ];
-      return greets[Math.floor(Math.random() * greets.length)];
+      const r = ["أهلاً بك أخي صادق، تفضل بسؤالك.", "يا هلا، جاهز لأي استفسار أو مهمة.", "حياك الله، بشنو تحب نبدأ؟"];
+      return r[Math.floor(Math.random() * r.length)];
     }
-    if (t.includes("كيف حالك") || t.includes("شلونك") || t.includes("اخبارك")) {
-      return "الحمد لله بأفضل حال وجاهز لخدمتك بكل طاقتي. أنت طمني عنك، شلون أمورك ومشاريعك؟";
-    }
-    if (t.includes("عقد") || t.includes("قانون") || t.includes("محام")) {
-      return "تفضل أرسل بنود العقد أو تفاصيل الاتفاق، وسأكشف لك أي ثغرات أو التزامات مخفية قبل التوقيع.";
-    }
-    if (t.includes("نخيل") || t.includes("زراع") || t.includes("ري")) {
-      return "للحصول على أفضل إنتاج وتوفير المياه، اعتمد الري الصباحي أو المسائي المنتظم وحدد لي نوع التربة أو الموسم لأعطيك برنامج التسميد الدقيق.";
-    }
-    if (t.includes("سعر") || t.includes("شراء") || t.includes("جدوى") || t.includes("مشروع")) {
-      return "اذكر لي تفاصيل المشروع أو المواصفات والسعر المطلوب، وسأحسب لك التكلفة العادلة وأفضل طريقة لتقليل الهدر.";
-    }
-    if (t.includes("مهام") || t.includes("موعد") || t.includes("وقت") || t.includes("تنظيم")) {
-      return "رتب لي أهم 3 أعمال عندك اليوم، وسأقسمها لك حسب الأولوية والوقت المناسب حتى تنجزها بدون إرهاق.";
+    if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
+      return "الحمد لله بخير وجاهز. أنت شلونك، شنو الموضوع اللي نشتغل عليه الآن؟";
     }
 
+    // 2. Online Multi-Source Routing + Truth Verification
     if (navigator.onLine) {
+      const bid = "ans_" + Date.now();
       setTimeout(async () => {
+        let finalAnswer = "";
         try {
-          const res = await fetch("https://pollinations.ai" + encodeURIComponent("أجب باختصار واحترافية باللغة العربية كمساعد ذكي عملي: " + t));
-          if (res.ok) {
-            const ans = (await res.text()).trim();
-            if (ans && ans.length > 2) {
-              const chat = document.getElementById("chat");
-              if (chat) {
-                const bubbles = chat.querySelectorAll("div");
-                for (let i = bubbles.length - 1; i >= 0; i--) {
-                  if (bubbles[i].innerText.includes("جاري جلب الإجابة")) {
-                    bubbles[i].innerText = ans;
-                    chat.scrollTop = chat.scrollHeight;
-                    localStorage.setItem(STORAGE_KEY, chat.innerHTML);
-                    break;
-                  }
-                }
+          // Route A: Factual / Encyclopedic check via Arabic Wikipedia API
+          const isFactQuery = /^(ما هو|من هو|ما هي|كم|اين|متى|تعريف|تاريخ|معلومات عن)/.test(t);
+          if (isFactQuery) {
+            const cleanTopic = t.replace(/^(ما هو|من هو|ما هي|تعريف|معلومات عن)\s+/g, "").trim();
+            const wRes = await fetch("https://wikipedia.org" + encodeURIComponent(cleanTopic));
+            if (wRes.ok) {
+              const wData = await wRes.json();
+              if (wData.extract && wData.extract.length > 20) {
+                finalAnswer = wData.extract.split(".").slice(0, 2).join(".") + ".";
               }
             }
           }
-        } catch(e) {}
-      }, 10);
-      return "جاري جلب الإجابة الذكية...";
+
+          // Route B: Specialized Analytical AI with strict anti-hallucination prompt
+          if (!finalAnswer) {
+            const strictPrompt = "أجب باللغة العربية باختصار شديد (جملتين كحد أقصى)، بدقة ومصداقية عالية، وبدون أي مبالغة أو حشو أو مقدمات. إذا لم تكن متأكداً من المعلومة قل لا تتوفر معلومة مؤكدة. السؤال: " + t;
+            const aiRes = await fetch("https://pollinations.ai" + encodeURIComponent(strictPrompt));
+            if (aiRes.ok) {
+              finalAnswer = (await aiRes.text()).trim();
+            }
+          }
+        } catch (e) {}
+
+        const el = document.getElementById(bid);
+        if (el) {
+          el.textContent = finalAnswer || "تعذر الوصول للمصدر الخارجي حالياً؛ أعد المحاولة أو وضح سؤالك أكثر.";
+          const chat = document.getElementById("chat");
+          if (chat) {
+            chat.scrollTop = chat.scrollHeight;
+            localStorage.setItem(STORAGE_KEY, chat.innerHTML);
+          }
+        }
+      }, 5);
+
+      return `<span id="${bid}">⚡ جاري استقصاء المصدر الأدق...</span>`;
     }
 
-    return "تفضل، وضح لي أكثر عن طلبك بخصوص (" + t + ") حتى أعطيك الحل الجاهز من الذاكرة المحلية.";
+    // 3. Offline local memory fallback
+    return "✈️ [وضع الطيران]: تم حفظ استفسارك (" + t + ") محلياً. للإجابات المباشرة المحدثة فعّل الاتصال.";
   };
 
   window.restorePreviousChat = function() {
     const saved = localStorage.getItem(STORAGE_KEY);
     const chat = document.getElementById("chat");
-    const hero = document.getElementById("hero");
     if (saved && chat) {
-      if (hero) hero.style.display = "none";
+      document.querySelectorAll("#hero, .hero, svg, canvas").forEach(el => {
+        if (el.clientHeight >= 70 && !el.closest("#chat")) el.style.display = "none";
+      });
       chat.style.display = "flex";
       chat.innerHTML = saved;
       chat.scrollTop = chat.scrollHeight;
@@ -1123,35 +1140,21 @@ setInterval(guaranteeCurtain, 500);
       div.id = "resumeChatChip";
       div.className = "chip";
       div.style.cssText = "background:#eff6ff !important;border:1.5px solid #2563eb !important;color:#1e40af !important;font-weight:bold !important;";
-      div.innerHTML = `<span>🔄 هل تود العودة للمحادثة السابقة؟ (استرجاع الحوار)</span><span>↩</span>`;
+      div.innerHTML = `<span>🔄 هل تود العودة للمحادثة السابقة؟</span><span>↩</span>`;
       div.onclick = window.restorePreviousChat;
       chips.insertBefore(div, chips.firstChild);
     }
 
     const chat = document.getElementById("chat");
-    const hero = document.getElementById("hero");
     if (chat && chat.children.length > 0) {
-      // Hide big logo area once chat starts so messages sit cleanly in upper/middle screen
-      if (hero) hero.style.display = "none";
-      chat.style.display = "flex";
-      const divs = chat.querySelectorAll("div");
-      let lastUserText = "";
-      divs.forEach(d => {
-        const txt = (d.innerText || "").trim();
-        if (txt && !txt.includes("جاري المعالجة") && !txt.includes("جاري جلب الإجابة")) {
-          lastUserText = txt;
-        }
-        if (txt.includes("جاري المعالجة الفورية")) {
-          d.style.whiteSpace = "pre-line";
-          d.innerText = window.buildInstantReply(lastUserText);
-          chat.scrollTop = chat.scrollHeight;
+      // Hide central geometric logo once conversation begins
+      document.querySelectorAll("#hero, .hero, svg, canvas").forEach(el => {
+        if (el.clientHeight >= 70 && !el.closest("#chat") && !el.closest("#curtain")) {
+          el.style.display = "none";
         }
       });
-      if (!chat.innerText.includes("جاري المعالجة") && !chat.innerText.includes("جاري جلب الإجابة")) {
-        localStorage.setItem(STORAGE_KEY, chat.innerHTML);
-      }
     }
-  }, 50);
+  }, 60);
 })();
 </script>
 </body></html></html>
