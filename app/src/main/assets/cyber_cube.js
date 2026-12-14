@@ -133,3 +133,18 @@
     if (sel) sel.value = faces[idx].mode;
   };
 })();
+
+// Gemini-Style Open Editorial Flow (Zero Boxes, Full-Width Deep Black Text)
+(function() {
+  const cleanChat = () => {
+    document.querySelectorAll("div, section, article").forEach(el => {
+      if (el.closest(".j32-cube-wrap, .j32-crescent-box, .j32-quick-bar, .dock, .curtain") || el.style.position === "fixed") return;
+      const cs = getComputedStyle(el);
+      if (cs.backgroundColor !== "rgba(0, 0, 0, 0)" && cs.backgroundColor !== "transparent" && el.innerText.trim().length > 0) {
+        el.style.cssText += "background:transparent!important;border:none!important;border-radius:0!important;box-shadow:none!important;max-width:100%!important;width:100%!important;padding:6px 2px!important;color:#000000!important;font-weight:700!important;font-size:16px!important;line-height:1.7!important;";
+      }
+    });
+  };
+  new MutationObserver(cleanChat).observe(document.body, { childList: true, subtree: true });
+  setInterval(cleanChat, 600);
+})();
