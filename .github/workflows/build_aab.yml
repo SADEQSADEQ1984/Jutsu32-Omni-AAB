@@ -7,12 +7,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: 'temurin', java-version: '17' }
-      - uses: android-actions/setup-android@v3
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.7' }
-      - name: Generate Keystore & Build AAB
+      - name: Build Signed AAB
         run: |
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
+          yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null 2>&1 || true
+          $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "platforms;android-34" "build-tools;34.0.0"
           keytool -genkey -v -keystore app/release.keystore -alias jutsu32 -keyalg RSA -keysize 2048 -validity 10000 -storepass Jutsu32Omni2026 -keypass Jutsu32Omni2026 -dname "CN=Sadiq Al-Saedi, O=Jutsu32, L=Basra, C=IQ"
           gradle bundleRelease
       - uses: actions/upload-artifact@v4
