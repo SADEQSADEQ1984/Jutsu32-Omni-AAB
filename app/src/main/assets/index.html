@@ -562,6 +562,7 @@ window.addEventListener("load", () => setTimeout(triggerSwordIntro, 350));
 <script src="app.js"></script>
 <script src="vault_ui.js"></script>
 <script src="omni_tools_hub.js"></script>
+<script src="dialogue_brain.js"></script>
 <script src="ota_self_heal.js"></script>
 <script>
 let isEn=false,recog=null;
@@ -1207,7 +1208,12 @@ setInterval(guaranteeCurtain, 500);
             }
           }
         }
-        if (!answerPart && window.NawaProGateway) {
+        if (!answerPart && window.NawaDialogueBrain) {
+        const _q = (typeof query !== "undefined" ? query : (typeof text !== "undefined" ? text : ""));
+        const liveAns = await window.NawaDialogueBrain.askLiveDialogue(_q);
+        if (liveAns) answerPart = liveAns;
+      }
+      if (!answerPart && window.NawaProGateway) {
         const _q = (typeof query !== "undefined" ? query : (typeof text !== "undefined" ? text : ""));
         const smart = await window.NawaProGateway.executeSmart(_q);
         if (smart && smart.response && !smart.response.startsWith("[JUTSU-32 OFFLINE")) answerPart = smart.response;
