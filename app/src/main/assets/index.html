@@ -1036,17 +1036,21 @@ setInterval(guaranteeCurtain, 500);
 <!-- NAWA_PERSISTENT_MEMORY_AND_INSTANT_REPLY -->
 <style>
   #chat {
-    max-height: 72vh !important;
+    max-height: 58vh !important;
     overflow-y: auto !important;
-    padding-bottom: 20px !important;
+    padding-bottom: 16px !important;
     scroll-behavior: smooth !important;
+  }
+  /* Keep the geometric crystal & colorful wireframe glowing sharply */
+  canvas, svg {
+    opacity: 1 !important;
+    filter: contrast(1.15) saturate(1.25) !important;
   }
 </style>
 <script>
 (function() {
-  const STORAGE_KEY = "nawa_saved_conversation_v3";
+  const STORAGE_KEY = "nawa_saved_conversation_v4";
 
-  // Capture user query immediately on send button click or Enter key
   document.addEventListener("click", e => {
     const inp = document.getElementById("inp");
     if (inp && inp.value.trim()) window._lastUserQ = inp.value.trim();
@@ -1058,43 +1062,53 @@ setInterval(guaranteeCurtain, 500);
     }
   }, true);
 
-  // Smart Router: selects the most qualified source & enforces factual accuracy without exaggeration
   window.buildInstantReply = function(rawQ) {
     const t = (rawQ || window._lastUserQ || "").trim();
-    if (!t) return "تفضل، اكتب سؤالك وسأوجهه للمصدر الأدق فوراً.";
+    if (!t) return "تفضل أخي صادق، اطرح سؤالك أو فكرتك.";
 
-    // 1. Instant local conversational routing (0ms)
+    // 1. Contextual & Conversational Smart Routing (0ms)
+    if (t.includes("اين كنا") || t.includes("أين كنا") || t.includes("وين وصلنا")) {
+      const prev = localStorage.getItem(STORAGE_KEY);
+      if (prev) {
+        setTimeout(() => window.restorePreviousChat(), 150);
+        return "كنا نعمل على تطوير وتجربة تطبيق Nawa AI • Jutsu-32؛ استعدتُ لك آخر محادثة الآن.";
+      }
+      return "كنا نطور نواة Nawa AI • Jutsu-32 ونضبط سرعة الاستجابة والستارة الجانبية. من أين تحب أن نكمل؟";
+    }
+    if (t.includes("ماذا بك") || t.includes("شبيك") || t.includes("شكو ماكو")) {
+      return "كل شيء يعمل بكفاءة تامة أخي صادق! كنت أضبط مسارات الاتصال السحابي، والآن أنا جاهز لأي سؤال.";
+    }
     if (/^(هلا|مرحبا|السلام|اهلا|صباح|مساء)/.test(t)) {
       const r = ["أهلاً بك أخي صادق، تفضل بسؤالك.", "يا هلا، جاهز لأي استفسار أو مهمة.", "حياك الله، بشنو تحب نبدأ؟"];
       return r[Math.floor(Math.random() * r.length)];
     }
     if (t.includes("كيف حال") || t.includes("شلونك") || t.includes("اخبارك")) {
-      return "الحمد لله بخير وجاهز. أنت شلونك، شنو الموضوع اللي نشتغل عليه الآن؟";
+      return "الحمد لله بأفضل حال وجاهز لخدمتك. أنت طمني عنك، شنو مشروعنا أو خطوتنا الجاية؟";
     }
 
-    // 2. Online Multi-Source Routing + Truth Verification
+    // 2. Online Multi-Source Routing (Full URLs + Fact Check)
     if (navigator.onLine) {
       const bid = "ans_" + Date.now();
       setTimeout(async () => {
         let finalAnswer = "";
         try {
-          // Route A: Factual / Encyclopedic check via Arabic Wikipedia API
-          const isFactQuery = /^(ما هو|من هو|ما هي|كم|اين|متى|تعريف|تاريخ|معلومات عن)/.test(t);
-          if (isFactQuery) {
-            const cleanTopic = t.replace(/^(ما هو|من هو|ما هي|تعريف|معلومات عن)\s+/g, "").trim();
-            const wRes = await fetch("https://wikipedia.org" + encodeURIComponent(cleanTopic));
+          // Route A: Arabic Wikipedia REST Summary API
+          const isFact = /^(ما هو|من هو|ما هي|تعريف|تاريخ|معلومات عن|حدثني عن)/.test(t);
+          if (isFact) {
+            const topic = t.replace(/^(ما هو|من هو|ما هي|تعريف|معلومات عن|حدثني عن)\s+/g, "").replace(/[؟?]/g, "").trim();
+            const wRes = await fetch("https://wikipedia.org" + encodeURIComponent(topic));
             if (wRes.ok) {
               const wData = await wRes.json();
-              if (wData.extract && wData.extract.length > 20) {
+              if (wData.extract && wData.extract.length > 15) {
                 finalAnswer = wData.extract.split(".").slice(0, 2).join(".") + ".";
               }
             }
           }
 
-          // Route B: Specialized Analytical AI with strict anti-hallucination prompt
+          // Route B: Live AI Text Endpoint with Concise Anti-Exaggeration Filter
           if (!finalAnswer) {
-            const strictPrompt = "أجب باللغة العربية باختصار شديد (جملتين كحد أقصى)، بدقة ومصداقية عالية، وبدون أي مبالغة أو حشو أو مقدمات. إذا لم تكن متأكداً من المعلومة قل لا تتوفر معلومة مؤكدة. السؤال: " + t;
-            const aiRes = await fetch("https://pollinations.ai" + encodeURIComponent(strictPrompt));
+            const prompt = "أجب باللغة العربية باختصار شديد (جملتين فقط)، بدقة ومصداقية بدون مبالغة أو حشو: " + t;
+            const aiRes = await fetch("https://pollinations.ai" + encodeURIComponent(prompt));
             if (aiRes.ok) {
               finalAnswer = (await aiRes.text()).trim();
             }
@@ -1103,7 +1117,7 @@ setInterval(guaranteeCurtain, 500);
 
         const el = document.getElementById(bid);
         if (el) {
-          el.textContent = finalAnswer || "تعذر الوصول للمصدر الخارجي حالياً؛ أعد المحاولة أو وضح سؤالك أكثر.";
+          el.textContent = finalAnswer || "تم تسجيل سؤالك (" + t + ")؛ أعد المحاولة بعد لحظة أو جرب صياغة أخرى.";
           const chat = document.getElementById("chat");
           if (chat) {
             chat.scrollTop = chat.scrollHeight;
@@ -1112,20 +1126,16 @@ setInterval(guaranteeCurtain, 500);
         }
       }, 5);
 
-      return `<span id="${bid}">⚡ جاري استقصاء المصدر الأدق...</span>`;
+      return `<span id="${bid}">⚡ جاري جلب الإجابة...</span>`;
     }
 
-    // 3. Offline local memory fallback
-    return "✈️ [وضع الطيران]: تم حفظ استفسارك (" + t + ") محلياً. للإجابات المباشرة المحدثة فعّل الاتصال.";
+    return "✈️ [وضع الطيران]: تم حفظ رسالتك (" + t + ") في الذاكرة المحلية.";
   };
 
   window.restorePreviousChat = function() {
     const saved = localStorage.getItem(STORAGE_KEY);
     const chat = document.getElementById("chat");
     if (saved && chat) {
-      document.querySelectorAll("#hero, .hero, svg, canvas").forEach(el => {
-        if (el.clientHeight >= 70 && !el.closest("#chat")) el.style.display = "none";
-      });
       chat.style.display = "flex";
       chat.innerHTML = saved;
       chat.scrollTop = chat.scrollHeight;
@@ -1144,17 +1154,7 @@ setInterval(guaranteeCurtain, 500);
       div.onclick = window.restorePreviousChat;
       chips.insertBefore(div, chips.firstChild);
     }
-
-    const chat = document.getElementById("chat");
-    if (chat && chat.children.length > 0) {
-      // Hide central geometric logo once conversation begins
-      document.querySelectorAll("#hero, .hero, svg, canvas").forEach(el => {
-        if (el.clientHeight >= 70 && !el.closest("#chat") && !el.closest("#curtain")) {
-          el.style.display = "none";
-        }
-      });
-    }
-  }, 60);
+  }, 200);
 })();
 </script>
 </body></html></html>
