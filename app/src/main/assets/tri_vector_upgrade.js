@@ -1,65 +1,95 @@
 (function() {
-  const ART_SLICES = {
-    daily_life: [
-      '<g transform="translate(65,24)"><rect x="2" y="14" width="32" height="13" rx="4" fill="#fef08a"/><path d="M7,14 L11,6 H25 L29,14 Z" fill="#ffffff"/><circle cx="9" cy="27" r="4.5" fill="#0f172a"/><circle cx="27" cy="27" r="4.5" fill="#0f172a"/></g>',
-      '<g transform="translate(42,74)"><path d="M4,12 C4,4 32,4 32,12 Z" fill="#fde047"/><rect x="2" y="13" width="32" height="3" rx="1.5" fill="#4ade80"/><rect x="3" y="17" width="30" height="4" rx="2" fill="#78350f"/><path d="M4,22 H32 C32,26 4,26 4,22 Z" fill="#facc15"/></g>',
-      '<g transform="translate(18,24)"><path d="M4,6 H10 L14,22 H29 L32,10 H12" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/><circle cx="15" cy="27" r="3" fill="#fde047"/><circle cx="27" cy="27" r="3" fill="#fde047"/></g>'
-    ],
-    health: [
-      '<g transform="translate(66,22)"><path d="M8,6 V15 A8,8 0 0,0 24,15 V6" fill="none" stroke="#ffffff" stroke-width="3"/><circle cx="26" cy="19" r="4.5" fill="#fde047"/></g>',
-      '<g transform="translate(44,74)"><rect x="4" y="8" width="28" height="13" rx="6.5" transform="rotate(-28 18 14)" fill="#ffffff"/><path d="M16,8 L26,2 A6.5,6.5 0 0,1 32,13 L22,19 Z" fill="#fde047"/></g>',
-      '<g transform="translate(18,22)"><path d="M18,5 L24,11 L16,19 L10,13 Z" fill="#ffffff"/><rect x="8" y="27" width="20" height="4" rx="2" fill="#fde047"/></g>'
-    ],
-    biz_estate: [
-      '<g transform="translate(66,20)"><rect x="6" y="4" width="16" height="28" rx="2" fill="#ffffff"/><rect x="22" y="12" width="10" height="20" rx="1.5" fill="#bae6fd"/></g>',
-      '<g transform="translate(43,74)"><path d="M5,20 A12,11 0 0,1 29,20 Z" fill="#fde047"/><rect x="3" y="20" width="28" height="3.5" rx="1.5" fill="#ffffff"/></g>',
-      '<g transform="translate(18,22)"><circle cx="17" cy="17" r="12" fill="#fde047" stroke="#ffffff" stroke-width="2"/><text x="17" y="22" font-size="15" font-weight="900" fill="#14532d" text-anchor="middle">$</text></g>'
-    ],
-    gps_nav: [
-      '<g transform="translate(66,22)"><circle cx="17" cy="17" r="12" fill="none" stroke="#ffffff" stroke-width="2.5"/><polygon points="17,8 22,19 17,16 12,19" fill="#fde047"/></g>',
-      '<g transform="translate(44,73)"><rect x="6" y="6" width="22" height="22" rx="2" fill="#ffffff"/><text x="17" y="21" font-size="13" font-weight="900" fill="#b45309" text-anchor="middle">H</text></g>',
-      '<g transform="translate(18,22)"><rect x="5" y="5" width="24" height="24" rx="5" fill="#ffffff"/><path d="M15,10 H19 V15 H24 V19 H19 V24 H15 V19 H10 V15 H15 Z" fill="#dc2626"/></g>'
-    ],
-    education: [
-      '<g transform="translate(65,22)"><polygon points="17,4 31,13 3,13" fill="#fde047"/><rect x="6" y="13" width="22" height="16" fill="#ffffff"/></g>',
-      '<g transform="translate(42,74)"><polygon points="18,4 33,11 18,18 3,11" fill="#ffffff"/><path d="M9,14 V21 C9,24 27,24 27,21 V14" fill="#c7d2fe"/></g>',
-      '<g transform="translate(18,22)"><path d="M4,8 Q17,5 17,10 Q17,5 30,8 V26 Q17,23 17,28 Q17,23 4,26 Z" fill="#ffffff"/></g>'
-    ],
-    media_ads: [
-      '<g transform="translate(66,21)"><path d="M17,3 L29,8 V16 C29,23 17,29 17,29 C17,29 5,23 5,16 V8 Z" fill="#ffffff"/><polyline points="12,16 16,20 23,12" fill="none" stroke="#dc2626" stroke-width="3"/></g>',
-      '<g transform="translate(44,74)"><rect x="7" y="13" width="20" height="14" rx="3" fill="#38bdf8"/><path d="M11,13 V9 A6,6 0 0,1 23,9 V13" fill="none" stroke="#ffffff" stroke-width="2.8"/></g>',
-      '<g transform="translate(18,22)"><path d="M6,14 H12 L24,7 V25 L12,18 H6 Z" fill="#ffffff"/></g>'
-    ],
-    smart_video: [
-      '<g transform="translate(65,22)"><rect x="3" y="6" width="28" height="20" rx="5" fill="#ffffff"/><polygon points="14,11 23,16 14,21" fill="#dc2626"/></g>',
-      '<g transform="translate(44,74)"><circle cx="11" cy="23" r="4.5" fill="#fde047"/><path d="M15,23 V8 L28,5 V20" fill="none" stroke="#ffffff" stroke-width="3"/></g>',
-      '<g transform="translate(18,22)"><circle cx="17" cy="17" r="4.5" fill="#fde047"/><circle cx="17" cy="17" r="11" fill="none" stroke="#ffffff" stroke-width="2.5"/></g>'
-    ],
-    sports_world: [
-      '<g transform="translate(66,21)"><path d="M9,6 H25 V14 A8,8 0 0,1 9,14 Z" fill="#fde047"/><rect x="15" y="22" width="4" height="5" fill="#ffffff"/><rect x="11" y="27" width="12" height="3" fill="#ffffff"/></g>',
-      '<g transform="translate(44,74)"><circle cx="17" cy="17" r="12" fill="#ffffff"/><polygon points="17,11 22,15 20,21 14,21 12,15" fill="#0f172a"/></g>',
-      '<g transform="translate(18,22)"><rect x="6" y="5" width="22" height="24" rx="2.5" fill="#ffffff"/><rect x="10" y="9" width="14" height="5" fill="#2563eb"/></g>'
-    ]
+  const FAN_DECKS = [
+    { key: "daily_life", title: "التاكسي والمطاعم والتسوق", cards: [
+      { label: "تاكسي", bg: "linear-gradient(135deg,#facc15,#ca8a04)", art: '<rect x="10" y="24" width="44" height="16" rx="5" fill="#fff"/><path d="M16,24 L21,14 H43 L48,24 Z" fill="#fef08a"/><circle cx="19" cy="40" r="5.5" fill="#0f172a"/><circle cx="45" cy="40" r="5.5" fill="#0f172a"/>' },
+      { label: "مطاعم", bg: "linear-gradient(135deg,#f87171,#dc2626)", art: '<path d="M14,26 C14,14 50,14 50,26 Z" fill="#fde047"/><rect x="12" y="27" width="40" height="4" rx="2" fill="#4ade80"/><rect x="13" y="32" width="38" height="5" rx="2" fill="#451a03"/><path d="M14,38 H50 C50,44 14,44 14,38 Z" fill="#facc15"/>' },
+      { label: "تسوق", bg: "linear-gradient(135deg,#60a5fa,#2563eb)", art: '<path d="M12,16 H20 L25,36 H45 L49,21 H22" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="26" cy="43" r="4" fill="#fde047"/><circle cx="43" cy="43" r="4" fill="#fde047"/>' }
+    ]},
+    { key: "health", title: "الطبابة والصحة", cards: [
+      { label: "دكتور", bg: "linear-gradient(135deg,#38bdf8,#0284c7)", art: '<path d="M20,14 V26 A12,12 0 0,0 44,26 V14" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="46" cy="32" r="6" fill="#fde047"/>' },
+      { label: "صيدلية", bg: "linear-gradient(135deg,#34d399,#059669)", art: '<rect x="14" y="22" width="36" height="16" rx="8" transform="rotate(-25 32 30)" fill="#fff"/><path d="M30,22 L44,15 A8,8 0 0,1 51,29 L37,36 Z" fill="#fde047"/>' },
+      { label: "مختبر", bg: "linear-gradient(135deg,#a78bfa,#7c3aed)", art: '<path d="M32,12 L42,22 L30,34 L20,24 Z" fill="#fff"/><rect x="16" y="42" width="32" height="5" rx="2.5" fill="#fde047"/>' }
+    ]},
+    { key: "biz_estate", title: "العقارات والمقاولون والاستثمار", cards: [
+      { label: "عقارات", bg: "linear-gradient(135deg,#38bdf8,#0369a1)", art: '<rect x="16" y="12" width="18" height="36" rx="2" fill="#fff"/><rect x="34" y="22" width="14" height="26" rx="2" fill="#bae6fd"/>' },
+      { label: "مقاولون", bg: "linear-gradient(135deg,#fb923c,#ea580c)", art: '<path d="M14,34 A18,16 0 0,1 50,34 Z" fill="#fde047"/><rect x="10" y="34" width="44" height="5" rx="2" fill="#fff"/>' },
+      { label: "استثمار", bg: "linear-gradient(135deg,#4ade80,#15803d)", art: '<circle cx="32" cy="30" r="16" fill="#fde047" stroke="#fff" stroke-width="3"/><text x="32" y="36" font-size="20" font-weight="900" fill="#14532d" text-anchor="middle">$</text>' }
+    ]},
+    { key: "gps_nav", title: "الملاحة ودليل الزائر", cards: [
+      { label: "تجول صوتي", bg: "linear-gradient(135deg,#38bdf8,#1d4ed8)", art: '<circle cx="32" cy="30" r="16" fill="none" stroke="#fff" stroke-width="3"/><polygon points="32,17 40,35 32,30 24,35" fill="#fde047"/>' },
+      { label: "فنادق", bg: "linear-gradient(135deg,#fbbf24,#b45309)", art: '<rect x="16" y="14" width="32" height="32" rx="4" fill="#fff"/><text x="32" y="36" font-size="20" font-weight="900" fill="#b45309" text-anchor="middle">H</text>' },
+      { label: "مستشفيات", bg: "linear-gradient(135deg,#f87171,#b91c1c)", art: '<rect x="14" y="12" width="36" height="36" rx="7" fill="#fff"/><path d="M29,19 H35 V27 H43 V33 H35 V41 H29 V33 H21 V27 H29 Z" fill="#dc2626"/>' }
+    ]},
+    { key: "education", title: "الأساتذة والتعليم", cards: [
+      { label: "مدارس", bg: "linear-gradient(135deg,#38bdf8,#0284c7)", art: '<polygon points="32,12 50,24 14,24" fill="#fde047"/><rect x="18" y="24" width="28" height="22" fill="#fff"/>' },
+      { label: "جامعات", bg: "linear-gradient(135deg,#818cf8,#4338ca)", art: '<polygon points="32,12 52,22 32,32 12,22" fill="#fff"/><path d="M20,27 V36 C20,40 44,40 44,36 V27" fill="#c7d2fe"/>' },
+      { label: "مكتبة علمية", bg: "linear-gradient(135deg,#fbbf24,#d97706)", art: '<path d="M14,18 Q32,13 32,20 Q32,13 50,18 V42 Q32,37 32,44 Q32,37 14,42 Z" fill="#fff"/>' }
+    ]},
+    { key: "media_ads", title: "الإعلام وحوكمة الإعلانات", cards: [
+      { label: "حوكمة", bg: "linear-gradient(135deg,#f87171,#dc2626)", art: '<path d="M32,11 L48,18 V29 C48,39 32,48 32,48 C32,48 16,39 16,29 V18 Z" fill="#fff"/><polyline points="24,29 30,35 40,23" fill="none" stroke="#dc2626" stroke-width="4"/>' },
+      { label: "حماية", bg: "linear-gradient(135deg,#334155,#0f172a)", art: '<rect x="18" y="26" width="28" height="20" rx="4" fill="#38bdf8"/><path d="M23,26 V20 A9,9 0 0,1 41,20 V26" fill="none" stroke="#fff" stroke-width="3.5"/>' },
+      { label: "نشر", bg: "linear-gradient(135deg,#60a5fa,#2563eb)", art: '<path d="M16,26 H24 L40,16 V42 L24,32 H16 Z" fill="#fff"/>' }
+    ]},
+    { key: "smart_video", title: "الوسائط والفيديو الذكي", cards: [
+      { label: "فيديو AI", bg: "linear-gradient(135deg,#f87171,#dc2626)", art: '<rect x="12" y="16" width="40" height="28" rx="6" fill="#fff"/><polygon points="27,23 39,30 27,37" fill="#dc2626"/>' },
+      { label: "صوتيات", bg: "linear-gradient(135deg,#a78bfa,#7c3aed)", art: '<circle cx="22" cy="40" r="6" fill="#fde047"/><path d="M28,40 V17 L44,13 V36" fill="none" stroke="#fff" stroke-width="4"/>' },
+      { label: "بث مباشر", bg: "linear-gradient(135deg,#38bdf8,#0284c7)", art: '<circle cx="32" cy="30" r="6" fill="#fde047"/><circle cx="32" cy="30" r="15" fill="none" stroke="#fff" stroke-width="3"/>' }
+    ]},
+    { key: "sports_world", title: "عالم الرياضة", cards: [
+      { label: "بطولات", bg: "linear-gradient(135deg,#4ade80,#16a34a)", art: '<path d="M20,14 H44 V25 A12,12 0 0,1 20,25 Z" fill="#fde047"/><rect x="29" y="37" width="6" height="7" fill="#fff"/><rect x="23" y="44" width="18" height="4" fill="#fff"/>' },
+      { label: "نتائج", bg: "linear-gradient(135deg,#f87171,#dc2626)", art: '<circle cx="32" cy="30" r="16" fill="#fff"/><polygon points="32,21 40,27 37,37 27,37 24,27" fill="#0f172a"/>' },
+      { label: "أخبار", bg: "linear-gradient(135deg,#60a5fa,#2563eb)", art: '<rect x="16" y="13" width="32" height="34" rx="4" fill="#fff"/><rect x="21" y="19" width="22" height="7" fill="#2563eb"/>' }
+    ]}
+  ];
+  window.cycleFanDeck = function(deckId, e) {
+    if (e) e.stopPropagation();
+    const deck = document.getElementById(deckId);
+    if (!deck) return;
+    let active = (parseInt(deck.dataset.active || "0", 10) + 1) % 3;
+    deck.dataset.active = active;
+    const cards = deck.querySelectorAll(".fan-card");
+    const poses = [
+      "translateX(0px) rotate(0deg) scale(1)",
+      "translateX(-34px) rotate(-13deg) scale(0.93)",
+      "translateX(34px) rotate(13deg) scale(0.93)"
+    ];
+    const zIdx =;
+    for (let i = 0; i < 3; i++) {
+      const slot = (i - active + 3) % 3;
+      cards[i].style.transform = poses[slot];
+      cards[i].style.zIndex = zIdx[slot];
+      cards[i].style.opacity = slot === 0 ? "1" : "0.88";
+    }
   };
+
   setInterval(() => {
     const grid = document.getElementById("tri_icons_grid");
-    if (!grid || grid.dataset.storeArt === "1") return;
-    const cards = grid.children;
-    const keys = Object.keys(ART_SLICES);
-    for (let i = 0; i < cards.length && i < keys.length; i++) {
-      const svg = cards[i].querySelector("svg");
-      const art = ART_SLICES[keys[i]];
-      if (!svg || !art) continue;
-      const paths = svg.querySelectorAll("path");
-      if (paths.length < 3) continue;
-      const c0 = paths[0].getAttribute("fill");
-      const c1 = paths[1].getAttribute("fill");
-      const c2 = paths[2].getAttribute("fill");
-      svg.setAttribute("viewBox", "0 0 120 120");
-      svg.setAttribute("width", "78");
-      svg.setAttribute("height", "78");
-      svg.innerHTML = `<path d="M60,60 L60,4 A56,56 0 0,1 108.5,88 Z" fill="${c0}" stroke="#fff" stroke-width="3"/><path d="M60,60 L108.5,88 A56,56 0 0,1 11.5,88 Z" fill="${c1}" stroke="#fff" stroke-width="3"/><path d="M60,60 L11.5,88 A56,56 0 0,1 60,4 Z" fill="${c2}" stroke="#fff" stroke-width="3"/>${art[0]}${art[1]}${art[2]}<circle cx="60" cy="60" r="9" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>`;
-    }
-    grid.dataset.storeArt = "1";
+    if (!grid || grid.dataset.fanBuilt === "1") return;
+    grid.style.cssText = "display:flex;flex-direction:column;gap:10px;padding:4px 0;direction:rtl;";
+    grid.innerHTML = FAN_DECKS.map((d, idx) => {
+      const deckId = "fan_deck_" + idx;
+      const poses = [
+        "transform:translateX(0px) rotate(0deg) scale(1);z-index:30;opacity:1;",
+        "transform:translateX(-34px) rotate(-13deg) scale(0.93);z-index:20;opacity:0.88;",
+        "transform:translateX(34px) rotate(13deg) scale(0.93);z-index:10;opacity:0.88;"
+      ];
+      const cardsHtml = d.cards.map((c, ci) => `
+        <div class="fan-card" style="position:absolute;width:68px;height:66px;border-radius:14px;background:${c.bg};box-shadow:0 4px 12px rgba(15,23,42,0.22);border:2px solid #ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:all 0.32s cubic-bezier(0.16,1,0.3,1);${poses[ci]}">
+          <svg viewBox="0 0 64 56" width="44" height="38">${c.art}</svg>
+          <span style="font-size:9.5px;font-weight:900;color:#ffffff;text-shadow:0 1px 2px rgba(0,0,0,0.4);margin-top:-2px;">${c.label}</span>
+        </div>`).join("");
+
+      return `
+        <div onclick="openTriModal('${d.key}')" style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:16px;padding:8px 10px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;min-height:76px;">
+          <div style="flex:1;padding-left:6px;">
+            <div style="font-size:12.5px;font-weight:900;color:#0f172a;line-height:1.3;">${d.title}</div>
+            <div onclick="cycleFanDeck('${deckId}', event)" style="display:inline-block;margin-top:5px;font-size:10px;color:#2563eb;background:#eff6ff;padding:2px 8px;border-radius:8px;font-weight:bold;">↻ قلّب البطاقات</div>
+          </div>
+          <div id="${deckId}" data-active="0" ontouchend="cycleFanDeck('${deckId}', event)" style="position:relative;width:138px;height:70px;display:flex;align-items:center;justify-content:center;">
+            ${cardsHtml}
+          </div>
+        </div>`;
+    }).join("");
+    grid.dataset.fanBuilt = "1";
   }, 250);
 })();
