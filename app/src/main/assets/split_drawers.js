@@ -15,7 +15,7 @@
 
     const tabHandle = document.createElement("div");
     tabHandle.id = "nawa_curtain_tab";
-    tabHandle.style.cssText = "position:fixed;top:42%;right:0;width:28px;height:96px;background:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;border-radius:14px 0 0 14px;z-index:99997;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;box-shadow:-3px 4px 12px rgba(37,99,235,0.35);";
+    tabHandle.style.cssText = "position:fixed;top:18%;right:0;width:28px;height:96px;background:linear-gradient(180deg,#2563eb,#1d4ed8);color:#fff;border-radius:14px 0 0 14px;z-index:99997;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;box-shadow:-3px 4px 12px rgba(37,99,235,0.35);";
     tabHandle.innerHTML = `<span style="font-size:13px;">◀</span><span style="writing-mode:vertical-rl;font-size:10.5px;font-weight:bold;">التطبيقات</span>`;
     document.body.appendChild(tabHandle);
 
