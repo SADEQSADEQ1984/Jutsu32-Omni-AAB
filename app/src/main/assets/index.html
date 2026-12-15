@@ -94,7 +94,7 @@
   <div class="drawer-item" onclick="openToolMode('JOB_MATCH')">💼 المطابقة الوظيفية والسيرة</div>
   <div class="drawer-item" onclick="openToolMode('CYBER_SEAL')">🛡️ الختم السايبراني SHA-256</div>
   <div id="extraAppsSlot"></div>
-  <div class="drawer-item" style="margin-top:auto;background:#eff6ff;color:#1d4ed8;" onclick="document.querySelector('button[title*=\'إعدادات\']')?.click();toggleDrawer(false);">⚙️ خزنة المفاتيح والاشتراك</div>
+  <div class="drawer-item" style="margin-top:auto;background:#eff6ff;color:#1d4ed8;" onclick="toggleDrawer(false);if(window.NawaVaultUI){window.NawaVaultUI.open();}else{document.querySelector('button[title*=\'إعدادات\']')?.click();}">⚙️ خزنة المفاتيح والاشتراك</div>
 </div>
 
 <script src="pro_engines_gateway.js"></script>
@@ -104,9 +104,9 @@
 <script src="dialogue_brain.js"></script>
 <script src="extra_utilities.js"></script>
 <script src="ota_self_heal.js"></script>
-<script src="nawa_sword_splash.js?v=1797301775"></script>
-<script src="tri_sector_hub.js?v=1797301775"></script>
-<script src="tri_vector_upgrade.js?v=1797301775"></script>
+<script src="nawa_sword_splash.js?v=1797301944"></script>
+<script src="tri_sector_hub.js?v=1797301944"></script>
+<script src="tri_vector_upgrade.js?v=1797301944"></script>
 <script>
   const chatArea = document.getElementById("chatArea");
   const userInput = document.getElementById("userInput");
@@ -171,7 +171,19 @@
   document.getElementById("attachBtn").onclick = () => document.getElementById("fileAttachInput").click();
   document.getElementById("fileAttachInput").onchange = (e) => {
     const f = e.target.files[0];
-    if (f) { userInput.value += (userInput.value ? " " : "") + `[مرفق: ${f.name}] `; userInput.focus(); }
+    if (!f) return;
+    if (f.type.startsWith("text/") || /\.(txt|md|json|csv|js|py|html)$/i.test(f.name)) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const snippet = String(reader.result || "").slice(0, 3500);
+        userInput.value += (userInput.value ? "\n" : "") + `[محتوى الملف: ${f.name}]\n${snippet}\n`;
+        userInput.focus();
+      };
+      reader.readAsText(f);
+    } else {
+      userInput.value += (userInput.value ? " " : "") + `[ملف مرفق: ${f.name} (${Math.round(f.size/1024)} KB)] `;
+      userInput.focus();
+    }
   };
   document.getElementById("sendBtn").onclick = handleSend;
   document.getElementById("clearChatBtn").onclick = () => {
@@ -198,8 +210,7 @@
     };
   }
 </script>
-<script src="split_drawers.js?v=1797301775"></script>
-<script src="nawa_settings_hub.js?v=1797301775"></script>
-<script src="nawa_camera_hook.js?v=1797301775"></script>
+<script src="split_drawers.js?v=1797301944"></script>
+<script src="nawa_settings_hub.js?v=1797301944"></script>
 </body>
 </html>

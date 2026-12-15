@@ -20,6 +20,23 @@ export default {
         await env.QUOTA_KV.put(quotaKey, String(used + 1), { expirationTtl: 86400 });
       }
 
+            // 0. التوجيه عبر OpenRouter إذا توفر المفتاح
+      if (env.OPENROUTER_API_KEY) {
+        const r = await fetch("https://openrouter.ai", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`,
+            "HTTP-Referer": "https://jutsu32.com",
+            "X-Title": "Nawa AI Jutsu-32"
+          },
+          body: JSON.stringify({ model: "google/gemini-2.0-flash-001", messages: [{ role: "user", content: prompt }] })
+        });
+        const d = await r.json();
+        const txt = d?.choices?.[0]?.message?.content;
+        if (txt) return Response.json({ engine: "edge_openrouter", response: txt }, { headers: { "Access-Control-Allow-Origin": "*" } });
+      }
+
       // 1. المحاولة عبر Groq السريع للمحادثات والترجمة
       if ((taskType === "FAST_CHAT" || !env.GEMINI_API_KEY) && env.GROQ_API_KEY) {
         const r = await fetch("https://groq.com", {

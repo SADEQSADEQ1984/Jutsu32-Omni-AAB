@@ -29,10 +29,13 @@ window.NawaProGateway = {
       return id;
     })();
     const tier = localStorage.getItem("NAWA_USER_TIER") || "FREE";
-    const res = await fetch(proxyUrl, {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(proxyUrl, { signal: ctrl.signal,
       method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ prompt, taskType, userTier: tier, deviceId })
     });
+    clearTimeout(tid);
     const d = await res.json();
     if (d?.error === "DAILY_QUOTA_EXCEEDED") return "⚠️ استهلكت حصتك اليومية المجانية (15 طلباً). قم بالترقية إلى باقة Pro للاستخدام غير المحدود.";
     return d?.response || null;
