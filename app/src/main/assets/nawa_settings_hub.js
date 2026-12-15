@@ -167,3 +167,54 @@
   };
 
 })();
+
+// إضافة الـ 9 مظاهر (Themes) المستوحاة من مرجعك البصري إلى الضبط الشمولي
+(function() {
+  const THEMES = {
+    light: { name: "نوا لايت", bg: "#f8fafc", card: "#ffffff", text: "#0f172a", accent: "#2563eb" },
+    dark: { name: "نوا دارك", bg: "#070b14", card: "#0f172a", text: "#f8fafc", accent: "#38bdf8" },
+    indigo: { name: "أزرق نيلي داكن", bg: "#090d1f", card: "#111936", text: "#e0e7ff", accent: "#60a5fa" },
+    slate: { name: "لوح هادئ", bg: "#0f1c1e", card: "#16282b", text: "#ccfbf1", accent: "#5eead4" },
+    aurora: { name: "أورورا جلاس", bg: "#120c24", card: "#1d1438", text: "#f3e8ff", accent: "#a855f7" },
+    emerald: { name: "ورق البرشمان الزمردي", bg: "#f2efe4", card: "#fcfbf7", text: "#064e3b", accent: "#059669" },
+    rose: { name: "الوحشية الجديدة", bg: "#fff5f7", card: "#ffffff", text: "#881337", accent: "#ec4899" },
+    swiss: { name: "دار النشر السويسرية", bg: "#f7f5f0", card: "#ffffff", text: "#1c1917", accent: "#ea580c" },
+    matrix: { name: "الوضع السيبراني", bg: "#030704", card: "#0a140d", text: "#dcfce7", accent: "#22c55e" }
+  };
+
+  window.setNawaTheme = function(key) {
+    const t = THEMES[key] || THEMES.light;
+    localStorage.setItem("nawa_theme", key);
+    let el = document.getElementById("nawa_theme_css");
+    if (!el) {
+      el = document.createElement("style");
+      el.id = "nawa_theme_css";
+      document.head.appendChild(el);
+    }
+    el.textContent = `
+      body, #chatBox { background: ${t.bg} !important; color: ${t.text} !important; }
+      #sideDrawer, #nawa_apps_curtain, .drawer-item { background: ${t.card} !important; color: ${t.text} !important; border-color: ${t.accent}33 !important; }
+    `;
+  };
+
+  const savedT = localStorage.getItem("nawa_theme");
+  if (savedT) window.setNawaTheme(savedT);
+
+  const origOpen = window.openUniversalSettings;
+  window.openUniversalSettings = function() {
+    origOpen();
+    const modal = document.getElementById("nawa_settings_modal");
+    const box = modal && modal.firstElementChild;
+    if (box && !document.getElementById("nawa_themes_grid")) {
+      const div = document.createElement("div");
+      div.id = "nawa_themes_grid";
+      div.style.cssText = "margin-bottom:12px;";
+      div.innerHTML = `<label style="display:block;font-size:12px;color:#475569;margin-bottom:6px;">🎨 إعدادات المظهر (9 ثيمات):</label>` +
+        `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:5px;">` +
+        Object.entries(THEMES).map(([k, v]) => `<button type="button" onclick="setNawaTheme('${k}')" style="padding:6px 4px;border-radius:8px;border:1px solid ${v.accent};background:${v.bg};color:${v.text};font-size:10.5px;font-weight:bold;cursor:pointer;">${v.name}</button>`).join("") +
+        `</div>`;
+      const saveBtn = box.querySelector("button[onclick='saveUniversalSettings()']");
+      if (saveBtn) box.insertBefore(div, saveBtn);
+    }
+  };
+})();
