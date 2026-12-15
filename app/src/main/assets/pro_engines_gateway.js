@@ -21,7 +21,8 @@ window.NawaProGateway = {
 
   // 0. الخادم الوسيط السحابي (يخدم المستخدمين دون كشف مفاتيحك)
   async callEdgeProxy(prompt, taskType = "GENERAL") {
-    const proxyUrl = localStorage.getItem("NAWA_EDGE_PROXY_URL");
+    const DEFAULT_CLOUD_EDGE = "/.netlify/functions/chat";
+    const proxyUrl = localStorage.getItem("NAWA_EDGE_PROXY_URL") || DEFAULT_CLOUD_EDGE;
     if (!proxyUrl) return null;
     const deviceId = localStorage.getItem("NAWA_DEV_ID") || (() => {
       const id = "DEV-" + Math.random().toString(36).slice(2, 10);
