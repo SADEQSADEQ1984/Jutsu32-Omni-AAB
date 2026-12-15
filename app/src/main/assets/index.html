@@ -143,10 +143,19 @@
     if (sel) sel.value = mode;
   }
 
+  function renderAiContent(div, text) {
+    if (typeof text === "string" && text.startsWith("[IMAGE_RESULT]")) {
+      const url = text.replace("[IMAGE_RESULT]", "").trim();
+      div.innerHTML = `<div style="font-size:13px;color:#475569;margin-bottom:6px;">🎨 تم توليد التصميم المطلوب عبر محرك نواة البصري:</div><img src="${url}" alt="Generated" style="max-width:100%;border-radius:14px;border:1px solid #cbd5e1;display:block;" loading="lazy">`;
+    } else {
+      div.textContent = text;
+    }
+  }
+
   function appendMsg(role, text) {
     const div = document.createElement("div");
     div.className = role === "user" ? "msg-user" : "msg-ai";
-    div.textContent = text;
+    renderAiContent(div, text);
     if (role === "ai") div.onclick = () => speakArabic(div.textContent);
     chatArea.appendChild(div);
     chatArea.scrollTop = chatArea.scrollHeight;
@@ -163,7 +172,7 @@
     const thinking = appendMsg("ai", "⏳ جاري التحليل...");
     const reply = window.NawaDialogueBrain ? await window.NawaDialogueBrain.askLiveDialogue(q) : "";
     const finalAns = reply || "تم استلام رسالتك؛ اكتب سؤالك وسأجيبك مباشرة.";
-    thinking.textContent = finalAns;
+    renderAiContent(thinking, finalAns);
     chatArea.scrollTop = chatArea.scrollHeight;
     if (autoSpeak) speakArabic(finalAns);
   }

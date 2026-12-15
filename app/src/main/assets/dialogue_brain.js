@@ -24,18 +24,41 @@ window.NawaDialogueBrain = {
     return Promise.race([promise, new Promise((_, rej) => setTimeout(() => rej(new Error("TIMEOUT")), ms))]);
   },
 
+    detectTaskIntent(msg) {
+    if (/(ارسم|صورة|تصميم بصري|شعار|تخيل|رسمة|image|draw|render)/i.test(msg)) return "IMAGE_GEN";
+    if (/(هندس|محاكاة|غرفة|مخطط|معادلة|حساب|كود|برمج|هيكل|بناء|simulation|code)/i.test(msg)) return "DEEP_LOGIC";
+    if (/(بحث|تحليل|عقد|وثيقة|قانون|تقرير|دراسة|research|analyze)/i.test(msg)) return "VISION_DOC";
+    return "FAST_CHAT";
+  },
+
   async askLiveDialogue(userMsg) {
     this.addTurn("user", userMsg);
     const hist = this.getHistory();
+    const taskType = this.detectTaskIntent(userMsg);
+
+    // 0. التوجيه الصامت لمحرك توليد الصور إذا كان الطلب بصرياً
+    if (taskType === "IMAGE_GEN") {
+      if (navigator.onLine) {
+        const encoded = encodeURIComponent(userMsg.trim());
+        const imgUrl = `https://pollinations.ai{encoded}?width=768&height=768&nologo=true&seed=${Date.now()}`;
+        const imgReply = `[IMAGE_RESULT]${imgUrl}`;
+        this.addTurn("assistant", imgReply);
+        return imgReply;
+      } else {
+        const offImg = "⚠️ أنت الآن في وضع الطيران (بدون إنترنت). توليد الصور يتطلب اتصالاً بالشبكة، لكن النواة الهندسية والنصية المحلية جاهزة لخدمتك.";
+        this.addTurn("assistant", offImg);
+        return offImg;
+      }
+    }
     const sysPrompt = "أنت عقل تحليلي وعلمي في منظومة Jutsu-32. ناقش المستخدم بالعربية الواضحة، واربط إجابتك دائماً بسياق الحوار السابق بذكاء وعمق دون تكرار أو حشو.";
 
     // 1. إذا وُجد مفتاح خاص أو خادم وسيط في الخزنة، نستخدمه أولاً بصمت
     if (window.NawaProGateway) {
-      const hasRoute = localStorage.getItem("NAWA_KEY_GROQ") || localStorage.getItem("NAWA_KEY_GEMINI") || localStorage.getItem("NAWA_EDGE_PROXY_URL");
+      const hasRoute = localStorage.getItem("NAWA_KEY_GROQ") || localStorage.getItem("NAWA_KEY_GEMINI") || localStorage.getItem("NAWA_KEY_OPENROUTER") || localStorage.getItem("NAWA_EDGE_PROXY_URL");
       if (hasRoute) {
         try {
           const ctx = hist.map(m => `${m.role === "user" ? "س" : "ج"}: ${m.content}`).join("\n");
-          const gw = await this.withTimeout(window.NawaProGateway.executeSmart(`${sysPrompt}\n\n${ctx}`, "DEEP_LOGIC"), 8000);
+          const gw = await this.withTimeout(window.NawaProGateway.executeSmart(`${sysPrompt}\n\n${ctx}`, taskType), 8000);
           if (gw?.response && !gw.response.startsWith("[JUTSU-32 OFFLINE")) {
             this.addTurn("assistant", gw.response);
             return gw.response;
