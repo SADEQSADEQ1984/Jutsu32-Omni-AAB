@@ -53,7 +53,7 @@
       "translateX(-34px) rotate(-13deg) scale(0.93)",
       "translateX(34px) rotate(13deg) scale(0.93)"
     ];
-    const zIdx =;
+    const zIdx = [30, 20, 10];
     for (let i = 0; i < 3; i++) {
       const slot = (i - active + 3) % 3;
       cards[i].style.transform = poses[slot];
