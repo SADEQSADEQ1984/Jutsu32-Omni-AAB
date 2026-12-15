@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NAWA AI • JUTSU-32</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: sans-serif; background: #f4f3ee; color: #111111; scroll-behavior: smooth; }
+  /* الشريط العلوي التحريري */
+  .topbar { position: sticky; top: 0; z-index: 50; background: #0d0d0d; color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #262626; }
+  .logo-box { display: flex; align-items: center; gap: 6px; font-weight: 900; letter-spacing: 1px; font-size: 16px; }
+  .logo-badge { background: #d9f99d; color: #0d0d0d; padding: 3px 8px; border-radius: 4px; font-weight: 900; }
+  .lang-pills { display: flex; gap: 6px; font-size: 11px; }
+  .lang-pills span { padding: 3px 8px; border-radius: 12px; color: #a3a3a3; }
+  .lang-pills span.active { background: #d9f99d; color: #0d0d0d; font-weight: bold; }
+
+  /* القسم 1: الهيرو الداكن */
+  .hero-dark { background: #0d0d0d; color: #f4f3ee; padding: 34px 20px; border-bottom: 1px solid #262626; }
+  .tag-dot { color: #d9f99d; font-size: 12px; font-weight: bold; margin-bottom: 12px; display: block; }
+  .hero-dark h1 { font-size: 32px; line-height: 1.25; margin: 0 0 16px; font-weight: 900; }
+  .hero-dark p { color: #a3a3a3; font-size: 14px; line-height: 1.7; margin: 0 0 22px; }
+  .cta-lime { display: inline-block; background: #d9f99d; color: #0d0d0d; padding: 12px 22px; font-weight: 900; font-size: 14px; border-radius: 6px; text-decoration: none; }
+
+  /* القسم 2: الأرقام والهوية */
+  .stats-row { display: grid; grid-template-columns: repeat(3, 1fr); background: #141414; color: #fff; border-bottom: 1px solid #262626; text-align: center; }
+  .stat-cell { padding: 16px 8px; border-left: 1px solid #262626; }
+  .stat-num { font-size: 24px; font-weight: 900; color: #d9f99d; display: block; }
+  .stat-lbl { font-size: 11px; color: #a3a3a3; }
+
+  /* القسم 3: القائمة المرقمة المتحركة */
+  .index-section { background: #111111; color: #fff; padding: 28px 20px; }
+  .index-header { display: flex; justify-content: space-between; font-size: 10px; color: #d9f99d; letter-spacing: 1px; border-bottom: 1px solid #262626; padding-bottom: 10px; margin-bottom: 14px; }
+  .index-row { display: flex; justify-content: space-between; align-items: center; padding: 16px 0; border-bottom: 1px solid #262626; transition: transform 0.25s ease; }
+  .index-row:hover { transform: translateX(-6px); }
+  .index-bar { width: 32px; height: 4px; background: linear-gradient(90deg, #38bdf8, #d9f99d); border-radius: 2px; }
+  .index-title { font-size: 20px; font-weight: 900; letter-spacing: 0.5px; }
+  .index-num { font-size: 12px; color: #737373; font-family: monospace; }
+
+  /* القسم 4: البطاقات التحريرية الكريمية */
+  .cream-section { padding: 30px 18px; }
+  .cream-section h2 { font-size: 28px; font-weight: 900; margin: 0 0 10px; line-height: 1.25; }
+  .ed-card { background: #ffffff; border: 1px solid #dcdad3; border-radius: 8px; padding: 20px; margin-top: 16px; box-shadow: 0 4px 12px rgba(0,0,0,0.04); opacity: 0; transform: translateY(16px); transition: all 0.5s ease; }
+  .ed-card.visible { opacity: 1; transform: translateY(0); }
+  .ed-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .ed-tags span { background: #f4f3ee; padding: 4px 10px; border-radius: 4px; font-size: 11px; color: #525252; margin-left: 4px; }
+  .ed-code { background: #111111; color: #d9f99d; padding: 8px 10px; font-weight: 900; font-size: 13px; border-radius: 4px; }
+  .ed-card h3 { font-size: 22px; margin: 0 0 8px; font-weight: 900; }
+  .ed-sub { font-size: 13px; font-weight: bold; color: #404040; margin-bottom: 8px; }
+  .ed-card p { font-size: 13.5px; color: #525252; line-height: 1.65; margin: 0; }
+
+  /* القسم 5: قسم الفائدة والأمان بالنعناعي */
+  .mint-section { background: #6ee7b7; color: #064e3b; padding: 30px 20px; }
+  .mint-section h2 { font-size: 28px; font-weight: 900; margin: 0 0 18px; }
+  .mint-row { border-top: 1px solid rgba(6,78,59,0.2); padding: 14px 0; }
+  .mint-row h4 { margin: 0 0 4px; font-size: 17px; font-weight: 900; }
+  .mint-row p { margin: 0; font-size: 13px; }
+
+  .footer-dark { background: #0d0d0d; color: #a3a3a3; padding: 24px 20px; font-size: 12px; text-align: center; }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <div class="logo-box"><span>CORE</span><span>NAWA</span><span class="logo-badge">J32</span></div>
+    <div class="lang-pills"><span class="active">العربية</span><span>EN</span><span>KU</span></div>
+  </div>
+
+  <div class="hero-dark">
+    <span class="tag-dot">● منظومة ذكاء اصطناعي محمية بنواة سيبرانية</span>
+    <h1>ابتكر، حلّل، وتواصل بأمان مطلق في بيئة موحدة.</h1>
+    <p>منصة Nawa AI • Jutsu-32 تجمع بين التحليل العميق، الملاحة الصوتية، وحوكمة الإعلانات ببنية تعمل سحابياً وفي وضع الطيران.</p>
+    <a href="#modules" class="cta-lime">استعرض وحدات النواة ↓</a>
+  </div>
+
+  <div class="stats-row">
+    <div class="stat-cell"><span class="stat-num">8</span><span class="stat-lbl">قطاعات دائرية</span></div>
+    <div class="stat-cell"><span class="stat-num">256</span><span class="stat-lbl">تشفير سيبراني</span></div>
+    <div class="stat-cell"><span class="stat-num">100%</span><span class="stat-lbl">عمل أوفلاين</span></div>
+  </div>
+
+  <div class="index-section" id="modules">
+    <div class="index-header"><span>NAWA / JUTSU-32 INDEX</span><span>ARCHITECTURE 2026</span></div>
+    <div class="index-row"><div class="index-bar"></div><div class="index-title">JUTSU-32 CORE</div><div class="index-num">01</div></div>
+    <div class="index-row"><div class="index-bar"></div><div class="index-title">DEEP VERIFICATION</div><div class="index-num">02</div></div>
+    <div class="index-row"><div class="index-bar"></div><div class="index-title">AD GOVERNANCE</div><div class="index-num">03</div></div>
+    <div class="index-row"><div class="index-bar"></div><div class="index-title">VOICE GPS</div><div class="index-num">04</div></div>
+    <div class="index-row"><div class="index-bar"></div><div class="index-title">TRI-SECTOR HUB</div><div class="index-num">05</div></div>
+  </div>
+
+  <div class="cream-section">
+    <span style="font-size:11px;color:#737373;">هندسة وابتكار صادق قاسم الساعدي</span>
+    <h2>اختر بحسب ما تريد إنجازه.</h2>
+
+    <div class="ed-card">
+      <div class="ed-top"><div class="ed-tags"><span>الأمن السيبراني</span><span>التشفير</span></div><div class="ed-code">J32</div></div>
+      <h3>Jutsu-32 Core</h3>
+      <div class="ed-sub">النواة السيبرانية لحماية البيانات والخوادم</div>
+      <p>درع تشفير متقدم مدمج في صميم التطبيق لحماية خصوصية المستخدم وتأمين الاتصالات وفحص الروابط والملفات محلياً.</p>
+    </div>
+
+    <div class="ed-card">
+      <div class="ed-top"><div class="ed-tags"><span>الذكاء الاصطناعي</span><span>التحقق</span></div><div class="ed-code">AI</div></div>
+      <h3>عالم التحقق العميق</h3>
+      <div class="ed-sub">استنتاج سياقي متعدد المراحل</div>
+      <p>محرك حواري يجمع بين السرعة السحابية والاستجابة المحلية الفورية في وضع الطيران لتقديم إجابات دقيقة ومباشرة.</p>
+    </div>
+
+    <div class="ed-card">
+      <div class="ed-top"><div class="ed-tags"><span>الإعلانات</span><span>الحوكمة</span></div><div class="ed-code">GOV</div></div>
+      <h3>حوكمة الإعلانات</h3>
+      <div class="ed-sub">تدقيق المحتوى الإعلاني ومنع التلاعب</div>
+      <p>وحدة متخصصة لفحص الحملات الإعلانية والتحقق من مصداقيتها وربطها المباشر بمنصات النشر الرقمي.</p>
+    </div>
+  </div>
+
+  <div class="mint-section">
+    <h2>الخصوصية والأمان أولاً.</h2>
+    <div class="mint-row"><h4>01 لا تتبع للمستخدم</h4><p>جميع بياناتك وإعداداتك تبقى مشفرة داخل جهازك.</p></div>
+    <div class="mint-row"><h4>02 عمل مستمر بلا انقطاع</h4><p>يعمل النظام وأرقام الطوارئ والملاحة حتى في وضع الطيران.</p></div>
+    <div class="mint-row"><h4>03 واجهة موحدة ذكية</h4><p>تجمع 8 قطاعات حيوية في أيقونات دائرية ثلاثية سريعة الوصول.</p></div>
+  </div>
+
+  <div class="footer-dark">
+    <div style="color:#d9f99d;font-weight:900;margin-bottom:6px;">NAWA AI • JUTSU-32</div>
+    <div>تطوير وهندسة المبتكر صادق قاسم الساعدي — جميع الحقوق محفوظة</div>
+  </div>
+
+  <script>
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => { if (e.isIntersecting) e.target.classList.add("visible"); });
+    }, { threshold: 0.1 });
+    document.querySelectorAll(".ed-card").forEach(c => obs.observe(c));
+  </script>
+</body>
+</html>

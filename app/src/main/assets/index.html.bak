@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Nawa AI • Jutsu-32</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  html, body { height: 100%; width: 100%; background: #f8fafc; color: #000000; overflow: hidden; }
+  .app-shell { display: flex; flex-direction: column; height: 100dvh; width: 100%; }
+
+  .top-nav {
+    flex: 0 0 52px; background: #ffffff; border-bottom: 1px solid #e2e8f0;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 12px;
+  }
+  .nav-pills { display: flex; align-items: center; gap: 6px; }
+  .pill { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 99px; padding: 5px 10px; font-size: 12px; font-weight: 800; color: #0f172a; cursor: pointer; }
+  .pill.active { background: #dbeafe; border-color: #2563eb; color: #1d4ed8; }
+  .menu-btn { background: none; border: none; font-size: 22px; cursor: pointer; color: #0f172a; }
+
+  .chat-area {
+    flex: 1 1 auto; overflow-y: auto; padding: 16px 14px 24px 14px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .msg-user {
+    align-self: flex-start; background: #e2e8f0; color: #000000;
+    padding: 10px 16px; border-radius: 20px; max-width: 82%;
+    font-size: 16px; font-weight: 800; line-height: 1.6;
+  }
+  .msg-ai {
+    align-self: stretch; background: transparent; color: #000000;
+    font-size: 16.5px; font-weight: 800; line-height: 1.8; white-space: pre-wrap;
+  }
+
+  .input-dock {
+    flex: 0 0 auto; background: #ffffff; border-top: 1px solid #cbd5e1;
+    padding: 8px 10px; display: flex; align-items: center; gap: 7px; direction: rtl;
+  }
+  .input-box {
+    flex: 1; background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 24px;
+    padding: 10px 14px; font-size: 15.5px; font-weight: 700; color: #000000;
+    outline: none; resize: none; max-height: 110px;
+  }
+  .icon-btn {
+    width: 38px; height: 38px; border-radius: 50%; border: none;
+    display: flex; align-items: center; justify-content: center; font-size: 17px; cursor: pointer;
+  }
+  .send-btn { background: #1d4ed8; color: #ffffff; font-weight: 900; }
+  .mic-btn { background: #f1f5f9; color: #0f172a; border: 1px solid #cbd5e1; }
+  .mic-btn.active { background: #fee2e2; color: #dc2626; border-color: #ef4444; }
+
+  .side-drawer {
+    position: fixed; top: 52px; bottom: 0; right: -270px; width: 260px;
+    background: #ffffff; border-left: 1px solid #cbd5e1; z-index: 100;
+    transition: right 0.25s ease; padding: 12px; display: flex; flex-direction: column; gap: 7px; overflow-y: auto;
+  }
+  .side-drawer.open { right: 0; }
+  .drawer-item {
+    padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid #e2e8f0;
+    font-size: 13px; font-weight: 800; color: #0f172a; text-align: right; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+  <div class="top-nav">
+    <div class="nav-pills">
+      <button class="menu-btn" id="drawerToggle">☰</button>
+      <button class="pill" id="topProfileBtn" onclick="J32Extras.openProfile()">👤 حسابي</button>
+      <button class="pill" id="ttsToggleBtn" title="القراءة السماعية للحوار">🔇 صامت</button>
+    </div>
+    <div class="nav-pills">
+      <button class="pill" id="clearChatBtn">مسح</button>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chatArea"></div>
+
+  <div class="input-dock">
+    <input type="file" id="fileAttachInput" style="display:none;" accept="image/*,.pdf,.txt,.doc,.docx">
+    <button class="icon-btn mic-btn" id="attachBtn" title="إرفاق ملف">+</button>
+    <textarea class="input-box" id="userInput" rows="1" placeholder="اسأل أو اكتب فكرتك هنا..."></textarea>
+    <button class="icon-btn mic-btn" id="micBtn" title="بصمة الصوت">🎙️</button>
+    <button class="icon-btn send-btn" id="sendBtn" title="إرسال">↑</button>
+  </div>
+</div>
+
+<div class="side-drawer" id="sideDrawer">
+  <div class="drawer-item" id="drawerProfileFixed" style="background:#dbeafe;color:#1d4ed8;" onclick="J32Extras.openProfile()">👤 الحساب الشخصي والباقة</div>
+  <div class="drawer-item" onclick="openToolMode('TRANSLATE')">🌐 محرك الترجمة الاحترافية</div>
+  <div class="drawer-item" onclick="openToolMode('DECISION_SIM')">🎯 محاكي القرارات والمخاطر</div>
+  <div class="drawer-item" onclick="openToolMode('RESEARCH')">🔍 البحث والتحليل العميق</div>
+  <div class="drawer-item" onclick="openToolMode('AD_STUDIO')">📢 استوديو الإعلانات الشاملة</div>
+  <div class="drawer-item" onclick="openToolMode('JOB_MATCH')">💼 المطابقة الوظيفية والسيرة</div>
+  <div class="drawer-item" onclick="openToolMode('CYBER_SEAL')">🛡️ الختم السايبراني SHA-256</div>
+  <div id="extraAppsSlot"></div>
+  <div class="drawer-item" style="margin-top:auto;background:#eff6ff;color:#1d4ed8;" onclick="document.querySelector('button[title*=\'إعدادات\']')?.click();toggleDrawer(false);">⚙️ خزنة المفاتيح والاشتراك</div>
+</div>
+
+<script src="pro_engines_gateway.js"></script>
+<script src="vault_ui.js"></script>
+<script src="omni_tools_hub.js"></script>
+<script src="subscription_core.js"></script>
+<script src="dialogue_brain.js"></script>
+<script src="extra_utilities.js"></script>
+<script src="ota_self_heal.js"></script>
+<script>
+  const chatArea = document.getElementById("chatArea");
+  const userInput = document.getElementById("userInput");
+  const sideDrawer = document.getElementById("sideDrawer");
+  let autoSpeak = false;
+
+  function toggleDrawer(force) {
+    if (typeof force === "boolean") sideDrawer.classList.toggle("open", force);
+    else sideDrawer.classList.toggle("open");
+  }
+  document.getElementById("drawerToggle").onclick = () => toggleDrawer();
+
+  // 1. ميزة القراءة السماعية للحوار (للمكفوفين وضعاف البصر)
+  function speakArabic(text) {
+    if (!("speechSynthesis" in window) || !text) return;
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = "ar-SA";
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  }
+  document.getElementById("ttsToggleBtn").onclick = function() {
+    autoSpeak = !autoSpeak;
+    this.classList.toggle("active", autoSpeak);
+    this.textContent = autoSpeak ? "🔊 سماعي" : "🔇 صامت";
+    if (autoSpeak) speakArabic("تم تفعيل الوضع السماعي للحوار");
+    else window.speechSynthesis?.cancel();
+  };
+
+  function openToolMode(mode) {
+    toggleDrawer(false);
+    document.getElementById("nawaToolsFab")?.click();
+    const sel = document.getElementById("nawaToolMode");
+    if (sel) sel.value = mode;
+  }
+
+  function appendMsg(role, text) {
+    const div = document.createElement("div");
+    div.className = role === "user" ? "msg-user" : "msg-ai";
+    div.textContent = text;
+    if (role === "ai") div.onclick = () => speakArabic(div.textContent);
+    chatArea.appendChild(div);
+    chatArea.scrollTop = chatArea.scrollHeight;
+    return div;
+  }
+
+  (window.NawaDialogueBrain?.getHistory() || []).forEach(m => appendMsg(m.role, m.content));
+
+  async function handleSend() {
+    const q = userInput.value.trim();
+    if (!q) return;
+    userInput.value = "";
+    appendMsg("user", q);
+    const thinking = appendMsg("ai", "⏳ جاري التحليل...");
+    const reply = window.NawaDialogueBrain ? await window.NawaDialogueBrain.askLiveDialogue(q) : "";
+    const finalAns = reply || "تم استلام رسالتك؛ اكتب سؤالك وسأجيبك مباشرة.";
+    thinking.textContent = finalAns;
+    chatArea.scrollTop = chatArea.scrollHeight;
+    if (autoSpeak) speakArabic(finalAns);
+  }
+
+  document.getElementById("attachBtn").onclick = () => document.getElementById("fileAttachInput").click();
+  document.getElementById("fileAttachInput").onchange = (e) => {
+    const f = e.target.files[0];
+    if (f) { userInput.value += (userInput.value ? " " : "") + `[مرفق: ${f.name}] `; userInput.focus(); }
+  };
+  document.getElementById("sendBtn").onclick = handleSend;
+  document.getElementById("clearChatBtn").onclick = () => {
+    localStorage.removeItem("J32_CHAT_MEMORY");
+    chatArea.innerHTML = "";
+    window.speechSynthesis?.cancel();
+  };
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SpeechRec) {
+    const rec = new SpeechRec();
+    rec.lang = "ar-IQ"; rec.continuous = true; rec.interimResults = false;
+    let listening = false;
+    rec.onresult = (e) => {
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        if (e.results[i].isFinal) userInput.value += (userInput.value ? " " : "") + e.results[i][0].transcript;
+      }
+    };
+    rec.onend = () => { if (listening) try { rec.start(); } catch(e) {} };
+    document.getElementById("micBtn").onclick = () => {
+      listening = !listening;
+      document.getElementById("micBtn").classList.toggle("active", listening);
+      if (listening) try { rec.start(); } catch(e) {} else try { rec.stop(); } catch(e) {}
+    };
+  }
+</script>
+</body>
+</html>
