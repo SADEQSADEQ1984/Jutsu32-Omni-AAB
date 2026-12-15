@@ -49,7 +49,7 @@
     box.dataset.idx = idx;
     const cards = box.querySelectorAll(".nawa-fcard");
     const tf = ["translateX(0px) rotate(0deg) scale(1)", "translateX(-32px) rotate(-13deg) scale(0.92)", "translateX(32px) rotate(13deg) scale(0.92)"];
-    const zi =;
+    const zi = [30, 20, 10];
     for (let i = 0; i < 3; i++) {
       const s = (i - idx + 3) % 3;
       cards[i].style.transform = tf[s];
