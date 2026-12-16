@@ -39,3 +39,22 @@
   `;
   document.head.appendChild(style);
 })();
+
+// 4. إبعاد شريط الإدخال عن أزرار الهاتف السفلية وضبط الحواف العلوية
+const safeStyle = document.createElement("style");
+safeStyle.textContent = `
+  body { padding-top: 28px !important; padding-bottom: 54px !important; box-sizing: border-box !important; }
+  .input-bar, #unifiedDock, footer, form { bottom: 48px !important; z-index: 9995 !important; }
+  #chatBox { padding-bottom: 130px !important; }
+`;
+document.head.appendChild(safeStyle);
+
+// 5. إغلاق الستارة الجانبية عند الضغط خارجها
+document.addEventListener("click", (e) => {
+  document.querySelectorAll("aside, .drawer, [id*='drawer'], [id*='Drawer']").forEach(d => {
+    if (d.offsetWidth > 100 && !d.contains(e.target) && !e.target.closest("button")) {
+      d.style.transform = "translateX(100%)";
+      d.classList.remove("open", "active");
+    }
+  });
+});
