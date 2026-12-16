@@ -1,0 +1,8 @@
+{
+  "name": "نوى AI",
+  "short_name": "نوى",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0b0f19"
+}
