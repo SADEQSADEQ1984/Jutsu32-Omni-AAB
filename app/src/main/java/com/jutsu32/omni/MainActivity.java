@@ -83,8 +83,25 @@ public class MainActivity extends Activity {
             s.setDomStorageEnabled(true);
             s.setAllowFileAccess(true);
             wv.addJavascriptInterface(new JutsuSecurityBridge(), "JutsuShield");
-            wv.setWebViewClient(new WebViewClient());
+            if (android.os.Build.VERSION.SDK_INT >= 23 && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 101);
+            }
+            wv.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
+                    String u = request.getUrl().toString();
+                    if (u.startsWith("file:///index.html")) {
+                        view.loadUrl(u.replace("file:///index.html", "file:///android_asset/index.html"));
+                        return true;
+                    }
+                    return false;
+                }
+            });
             wv.setWebChromeClient(new WebChromeClient() {
+                @Override
+                public void onPermissionRequest(final android.webkit.PermissionRequest request) {
+                    runOnUiThread(() -> request.grant(request.getResources()));
+                }
                 @Override
                 public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                     fileCallback = cb;
