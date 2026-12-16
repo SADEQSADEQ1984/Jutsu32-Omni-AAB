@@ -78,6 +78,10 @@ public class MainActivity extends Activity {
         try {
             initSovereignLocalModel();
             WebView wv = new WebView(this);
+            wv.setFitsSystemWindows(true);
+            wv.setFocusable(true);
+            wv.setFocusableInTouchMode(true);
+            wv.requestFocus();
             WebSettings s = wv.getSettings();
             s.setJavaScriptEnabled(true);
             s.setDomStorageEnabled(true);
