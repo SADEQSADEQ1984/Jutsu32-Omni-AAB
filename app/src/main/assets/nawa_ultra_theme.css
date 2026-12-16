@@ -1,0 +1,112 @@
+:root {
+  --bg-deep: #070b14;
+  --glass-bg: rgba(17, 25, 40, 0.72);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --accent-glow: #38bdf8;
+  --accent-emerald: #10b981;
+  --text-pure: #f8fafc;
+  --text-muted: #94a3b8;
+}
+
+body {
+  background: radial-gradient(circle at 20% 10%, #0f172a 0%, #070b14 55%, #03050a 100%) !important;
+  color: var(--text-pure) !important;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* توهج محيطي ناعم في الخلفية */
+body::before {
+  content: "";
+  position: fixed;
+  top: -15%;
+  right: -10%;
+  width: 320px;
+  height: 320px;
+  background: radial-gradient(circle, rgba(56, 189, 248, 0.16), transparent 70%);
+  filter: blur(45px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* الشريط العلوي الزجاجي */
+header, .top-bar, nav {
+  background: var(--glass-bg) !important;
+  backdrop-filter: blur(18px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%) !important;
+  border-bottom: 1px solid var(--glass-border) !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35) !important;
+}
+
+/* منطقة المحادثة وفقاعات الرسائل الفائقة */
+#chatBox {
+  padding: 16px 14px 110px 14px !important;
+  scroll-behavior: smooth;
+}
+
+#chatBox > div {
+  background: rgba(30, 41, 59, 0.65) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  color: #f1f5f9 !important;
+  border-radius: 18px !important;
+  padding: 13px 16px !important;
+  margin: 10px 0 !important;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+  line-height: 1.65 !important;
+  animation: fadeSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* شريط الإدخال السفلي الفاخر */
+.input-bar, #unifiedDock, footer, form {
+  background: rgba(15, 23, 42, 0.82) !important;
+  backdrop-filter: blur(20px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+  border-top: 1px solid rgba(56, 189, 248, 0.22) !important;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.4) !important;
+}
+
+input[type="text"], textarea {
+  background: rgba(30, 41, 59, 0.85) !important;
+  color: #ffffff !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 22px !important;
+  padding: 10px 16px !important;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input[type="text"]:focus, textarea:focus {
+  border-color: var(--accent-glow) !important;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18) !important;
+  outline: none !important;
+}
+
+/* كبسولة الاتصال الصوتي المضيئة */
+#nawaVoiceCallBar {
+  background: linear-gradient(135deg, rgba(14, 116, 144, 0.88), rgba(15, 23, 42, 0.92)) !important;
+  backdrop-filter: blur(16px) !important;
+  border: 1px solid rgba(56, 189, 248, 0.45) !important;
+  box-shadow: 0 0 20px rgba(56, 189, 248, 0.25) !important;
+  transition: all 0.3s ease !important;
+}
+
+/* تحسين القائمة الجانبية */
+aside, .drawer, [id*="drawer"] {
+  background: rgba(10, 15, 28, 0.92) !important;
+  backdrop-filter: blur(22px) !important;
+  border-left: 1px solid var(--glass-border) !important;
+  color: var(--text-pure) !important;
+}
+
+button {
+  transition: transform 0.15s ease, box-shadow 0.2s ease !important;
+}
+button:active {
+  transform: scale(0.95) !important;
+}

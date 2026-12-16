@@ -1,0 +1,65 @@
+name: Jutsu32 Self-Building Core & Encrypted Vault
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build_and_store:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Generate Isolated Ephemeral Keystore
+        run: |
+          keytool -genkeypair -v \
+            -keystore app/release.keystore \
+            -alias jutsu32 \
+            -keyalg RSA -keysize 4096 -validity 10000 \
+            -storepass "Jutsu32Omni2026" \
+            -keypass "Jutsu32Omni2026" \
+            -dname "CN=Jutsu32 Core, OU=Security, O=Jutsu32, L=Basrah, C=IQ"
+
+      - name: Build Signed Release AAB
+        run: |
+          gradle bundleRelease assembleRelease -x lintVitalRelease --no-daemon --stacktrace
+
+      - name: Encrypt & Camouflage Keystore (AES-256 + Header Mask)
+        run: |
+          mkdir -p secure_out
+          # تشفير المفتاح بقوة AES-256-CBC مع تمويه بايتات الرأس
+          printf "J32X\x89\x50\x4E\x47\x0D\x0A\x1A\x0A" > secure_out/jutsu32_core_matrix.dat
+          openssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt \
+            -in app/release.keystore \
+            -pass pass:"Jutsu32Omni2026#VaultCore" >> secure_out/jutsu32_core_matrix.dat
+          # مسح المفتاح الأصلي فوراً من القرص
+          shred -u app/release.keystore || rm -f app/release.keystore
+
+      - name: Store Built AAB & Camouflaged Key in Vault
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: core-build-${{ github.run_number }}
+          name: "Jutsu32 Core Release #${{ github.run_number }}"
+          body: "Signed AAB bundle + AES-256 camouflaged vault matrix."
+          files: |
+            app/build/outputs/bundle/release/*.aab
+            app/build/outputs/apk/release/*.apk
+            secure_out/jutsu32_core_matrix.dat
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

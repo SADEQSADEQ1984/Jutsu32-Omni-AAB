@@ -1,0 +1,12 @@
+*.keystore
+*.jks
+local.properties
+.gradle/
+build/
+app/build/
+vault_test/
+
+# Local Netlify folder
+.netlify
+.env
+*.log
