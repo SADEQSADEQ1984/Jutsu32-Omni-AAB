@@ -1,0 +1,36 @@
+{
+  "version": "1.0.1",
+  "core": "JUTSU32-OTA-GUARD",
+  "files": [
+    {
+      "name": "nawa_master_library.json",
+      "zone": "backend",
+      "url": "https://githubusercontent.com/backend/nawa_master_library.json",
+      "blake2b": "0c01b6520efbb3473a323087826462cb"
+    },
+    {
+      "name": "smart_server.py",
+      "zone": "backend",
+      "url": "https://githubusercontent.com/backend/smart_server.py",
+      "blake2b": "6a62e97c020ce1a0da7586895815b2da"
+    },
+    {
+      "name": "jutsu32_universal.py",
+      "zone": "backend",
+      "url": "https://githubusercontent.com/backend/jutsu32_universal.py",
+      "blake2b": "c6a8ba7aebaf29eef48ac131bd8a10b7"
+    },
+    {
+      "name": "index.html",
+      "zone": "assets",
+      "url": "https://githubusercontent.com/web/index.html",
+      "blake2b": "e58daf70567e07e806c32f13847e381a"
+    },
+    {
+      "name": "voice_call_mentor.js",
+      "zone": "assets",
+      "url": "https://githubusercontent.com/web/voice_call_mentor.js",
+      "blake2b": "4240750bd13e7c88f7369748d255781f"
+    }
+  ]
+}

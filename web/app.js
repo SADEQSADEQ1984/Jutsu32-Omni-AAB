@@ -185,3 +185,63 @@ NawaCore.offline = {
     return "📡 **الوضع المحلي (بدون إنترنت):**\nأعمل حالياً من الذاكرة الداخلية للنواة Jutsu-32. يمكنك سؤالي عن: (حسابات الطاقة الشمسية، صياغة العقود القانونية، دراسة جدوى المشاريع، الإسعافات الأولية، أو البحث في مذكراتك المحفوظة).";
   }
 };
+
+(function() {
+  setTimeout(() => {
+    const input = document.querySelector("textarea, input[type='text'], #userInput, #chatInput");
+    if (input) {
+      const bar = input.closest("div, footer, form");
+      if (bar) {
+        bar.style.position = "fixed";
+        bar.style.bottom = "0";
+        bar.style.left = "0";
+        bar.style.right = "0";
+        bar.style.zIndex = "999999";
+        bar.style.pointerEvents = "auto";
+        bar.querySelectorAll("*").forEach(el => { el.style.pointerEvents = "auto"; el.disabled = false; });
+      }
+    }
+
+    let rightDrawer = null;
+    document.querySelectorAll("div, aside").forEach(el => {
+      if (el.innerText && el.innerText.includes("أرقام الطوارئ") && el.offsetWidth < 380 && el.offsetHeight > 300) rightDrawer = el;
+    });
+
+    if (rightDrawer) { rightDrawer.style.display = "none"; rightDrawer.style.zIndex = "99990"; rightDrawer.style.paddingTop = "110px"; }
+
+    let menuBtn = null;
+    document.querySelectorAll("button, div").forEach(el => {
+      if (el.innerText && el.innerText.trim() === "☰") menuBtn = el;
+    });
+
+    if (menuBtn && rightDrawer) {
+      menuBtn.style.position = "fixed";
+      menuBtn.style.top = "65px";
+      menuBtn.style.right = "0px";
+      menuBtn.style.borderRadius = "10px 0 0 10px";
+      menuBtn.style.zIndex = "99995";
+      const newMenu = menuBtn.cloneNode(true);
+      menuBtn.parentNode.replaceChild(newMenu, menuBtn);
+      newMenu.onclick = (e) => {
+        e.stopPropagation();
+        rightDrawer.style.display = (rightDrawer.style.display === "none") ? "block" : "none";
+      };
+    }
+
+    document.querySelectorAll("button, div").forEach(el => {
+      if (el.innerText && el.innerText.includes("التطبيقات") && el.offsetWidth < 60) {
+        const newTab = el.cloneNode(true);
+        el.parentNode.replaceChild(newTab, el);
+        newTab.style.position = "fixed";
+        newTab.style.top = "45%";
+        newTab.style.right = "0px";
+        newTab.style.zIndex = "99995";
+        newTab.onclick = (e) => {
+          e.stopPropagation();
+          if (rightDrawer) rightDrawer.style.display = "none";
+          if (window.openMyAppsModal) window.openMyAppsModal();
+        };
+      }
+    });
+  }, 600);
+})();

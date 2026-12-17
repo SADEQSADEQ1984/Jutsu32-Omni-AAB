@@ -10,3 +10,13 @@ vault_test/
 .netlify
 .env
 *.log
+.env
+.env.*
+.netlify/
+server.log
+backend/nawa_governance_ledger.json
+backend/testers_feedback.json
+backend/core_integrity.json
+backend/*.log
+backend/_staging/
+web/_archive_backup/

@@ -48,3 +48,11 @@
     });
   };
 })();
+
+setTimeout(() => {
+  document.querySelectorAll("button, div").forEach(el => {
+    if (el.innerText && el.innerText.includes("التطبيقات") && el.offsetWidth < 60) {
+      el.onclick = (e) => { e.stopPropagation(); window.openMyAppsModal && window.openMyAppsModal(); };
+    }
+  });
+}, 800);
